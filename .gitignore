@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local private data: never commit
+*.local
+.env
+.env.*
+private-denylist*.txt
+pii-denylist*.txt
+vault/
+secrets/
+
+# Personal job-search artifacts
+resumes/
+cover-letters/
+applications/
+*.docx
+*.pdf
+
+# OS and editor
+.DS_Store
+.idea/
+.vscode/
