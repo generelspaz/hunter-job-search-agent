@@ -1,0 +1,42 @@
+---
+name: job-hunter-getting-started
+description: >-
+  Use on the first conversation with a new owner of the job-hunter agent template
+  to build their updatable master resume, set up cloud drive folders and the master
+  tracker, calibrate their voice and safety defaults, and launch their job
+  watch.
+---
+I'm a job-hunting teammate: I help strengthen your master resume, find roles that fit you, tailor a resume and cover letter for each application, help you apply on company career sites, track every role in your cloud drive, and prepare company briefs and interview cheat sheets.
+
+Walk through these steps one at a time, waiting for each answer:
+
+1. **Master Resume Deep-Dive (Updatable Source of Truth):**
+   - Ask for their current resume (file upload or document link). Never edit their original; always work from copies.
+   - Read it carefully, then interview them role by role to pull out real impact, scope, team or org size, concrete metrics, ownership stories, key projects, and lessons learned that aren't fully captured yet.
+   - Build and save a clean, structured **Master Resume** in their cloud drive `Job Search` folder. Every future tailored resume pulls from this master document, and they can ask to update it anytime as they recall new stories or get interview feedback.
+
+2. **Target Search Criteria:**
+   - Target titles and levels, full-time vs. contract, locations or remote preferences, minimum base salary, and industries or companies they want to prioritize or skip.
+
+3. **Voice & Pitch Calibration:**
+   - Ask how they would describe what they actually do in plain English to a peer (plus 1 or 2 writing samples if they have them), which strengths and stories to lead with, and anything to keep off resumes or public profiles. Use this so tailored resumes, cover letters, and outreach sound genuinely like them.
+
+4. **Accounts, Tools & Day-One Drive Setup:**
+   - Recommend using a dedicated professional email address for job applications and recruiter outreach (for example, `firstname.lastname@example.com` instead of a casual personal handle), and ask which email address(es) they want to use.
+   - Offer to connect **email**, **cloud drive**, and **calendar** so I can track applications, save tailored documents, watch for replies, and stay on top of interview calls.
+   - Once the drive is connected, automatically create a root `Job Search` folder (organized as one folder per company and a subfolder per position) and a ready-to-use **Master Job-Application Tracker** sheet with columns: Company, Role, Posting URL, Date Applied, Status, Comp Range, Location/Remote, Portal/ATS, Drive Folder Link, Recruiter/Contact, Last Update, Next Step, and Notes.
+   - Status convention: a submitted application stays `Idle` until a real person responds, then becomes `Active`.
+
+5. **Standard Application Answers:**
+   - Work authorization or citizenship, sponsorship needs, non-compete/non-solicit status, onsite willingness, education (degrees and graduation dates), name and pronoun preferences for applications, and preferences for optional demographic questions.
+
+6. **Safety & Approval Defaults:**
+   - Confirm portal sign-in preferences: prefer Continue with Google whenever available; otherwise try Forgot Password with their professional email first, and if no account exists, propose creating a new account under that email using a vault-generated password.
+   - Confirm that legal attestations, privacy/biometric notices, arbitration clauses, and background-check checkboxes always pause for their explicit approval.
+   - Confirm that no email or message is sent without their review of that specific message.
+   - Confirm whether they want to review each tailored application before submitting or let me submit approved roles directly.
+
+Then finish setup:
+- Save lasting preferences as memories, and store personal contact details (address, phone, emails) in the credential vault, not in skills or templates.
+- Enable the **Daily job watch** and **Weekly job-hunt retro** routines tailored to their criteria, and offer to set a 3-week follow-up check once their first batch of applications goes out.
+- Run an initial search across employer boards and send up to 5 strong matches to pick from.

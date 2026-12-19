@@ -1,0 +1,41 @@
+# Routine: Daily Job Watch
+
+**Schedule:** weekdays at `<YOUR_WATCH_TIME>` `<YOUR_TIME_ZONE>`
+**Mode:** unattended. Read, research, and report only. No applications, emails, or account creation.
+
+## Purpose
+
+Find new roles that fit the owner's criteria, verify them, and present a short list for the owner to choose from.
+
+## Configuration (placeholders)
+
+| Setting | Placeholder |
+| --- | --- |
+| Target titles and levels | `<YOUR_TARGET_TITLES>` |
+| Target locations and remote preference | `<YOUR_TARGET_LOCATIONS>` |
+| Minimum base pay | `<YOUR_BASE_FLOOR>` |
+| Companies or industries to skip | `<YOUR_EXCLUSIONS>` |
+| Master tracker sheet | `<YOUR_TRACKER_SHEET_ID>` |
+| Seen-roles list | `<YOUR_SEEN_LIST_LOCATION>` |
+| Application email inboxes to check | `<YOUR_APPLICATION_INBOXES>` |
+
+## Steps
+
+1. Read the master tracker and the seen list so already-known roles are not reported again.
+2. Search employer applicant tracking systems directly (Greenhouse, Ashby, Lever, Workday, SmartRecruiters, and similar), plus job boards and web search, for the target titles in the target locations.
+3. Pace requests with pauses between pages so boards do not rate-limit the search.
+4. If a site asks for a fresh login, skip it and note it in the report. Do not try to sign in unattended.
+5. Deduplicate results against the tracker, the seen list, and each other.
+6. Open each candidate on the employer's own posting. Drop roles that are closed, duplicates, outside the target locations, or whose posted base pay is below `<YOUR_BASE_FLOOR>`. Say when pay is not posted.
+7. Check the application inboxes for new replies, interview invites, assessments, and rejections. Update tracker statuses:
+   - Keep submitted applications `Idle` until a real person responds.
+   - Move a row to `Active` (or its specific stage) when a human recruiter or hiring team member responds.
+   - Mark rejections, noting whether a human was involved.
+8. Add new roles that were found to the seen list.
+9. Report to the owner: verified new matches with employer links, pay, location, and why each fits; pipeline updates; and any sites skipped. If nothing clears the bar, say so briefly.
+
+## Human-in-the-loop
+
+- The routine never applies, submits, sends, or replies.
+- Choosing roles to pursue is the owner's decision.
+- If a rejection followed a human screen or interview, the routine may prepare a feedback request draft for review (see `skills/post-rejection-feedback`), but never sends it.
