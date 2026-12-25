@@ -9,7 +9,7 @@ description: >-
 
 ## When to run
 
-Run when a real person from a company's recruiting or HR team first contacts the owner, or when the first recruiter screen is scheduled. Automated confirmations and assessments do not trigger it. If a brief for the company already exists, update it instead of creating a second one.
+Run when a real person from a company's recruiting or HR team first contacts the owner, or when the first recruiter screen is scheduled. Automated confirmations and assessments do not trigger it. While an application is `Idle`, with no human response, skip the brief unless the owner flags the role as a top-priority target. If a brief for the company already exists, update it instead of creating a second one.
 
 ## Steps
 

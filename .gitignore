@@ -24,3 +24,12 @@ applications/
 .DS_Store
 .idea/
 .vscode/
+
+# Job watch run outputs and private seen lists
+runs/
+all.json
+cand.json
+stat.json
+collect_summary.json
+seen-jobs*.csv
+application-tracker*.csv

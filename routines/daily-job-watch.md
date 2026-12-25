@@ -27,12 +27,13 @@ Find new roles that fit the owner's criteria, verify them, and present a short l
 4. If a site asks for a fresh login, skip it and note it in the report. Do not try to sign in unattended.
 5. Deduplicate results against the tracker, the seen list, and each other.
 6. Open each candidate on the employer's own posting. Drop roles that are closed, duplicates, outside the target locations, or whose posted base pay is below `<YOUR_BASE_FLOOR>`. Say when pay is not posted.
-7. Check the application inboxes for new replies, interview invites, assessments, and rejections. Update tracker statuses:
+7. Drop pure hands-on individual contributor postings unless the owner has asked to see them. Keep high-fit leadership and architecture roles.
+8. Check the application inboxes for new replies, interview invites, assessments, and rejections. Update tracker statuses:
    - Keep submitted applications `Idle` until a real person responds.
    - Move a row to `Active` (or its specific stage) when a human recruiter or hiring team member responds.
    - Mark rejections, noting whether a human was involved.
-8. Add new roles that were found to the seen list.
-9. Report to the owner: verified new matches with employer links, pay, location, and why each fits; pipeline updates; and any sites skipped. If nothing clears the bar, say so briefly.
+9. Add new roles that were found to the seen list.
+10. Report to the owner: verified new matches with employer links, pay, location, and why each fits; pipeline updates; and any sites skipped. If nothing clears the bar, say so briefly.
 
 ## Human-in-the-loop
 

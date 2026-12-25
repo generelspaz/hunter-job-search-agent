@@ -11,10 +11,10 @@ Hunter covers the job search from finding roles to following up after a decision
 | Stage | What the agent does | Where the human decides |
 | --- | --- | --- |
 | Onboarding | Interviews the owner, builds an updatable master resume, creates the Drive folder tree and tracker sheet, records target roles, pay floor, voice, and standard application answers. See [`skills/job-hunter-getting-started`](skills/job-hunter-getting-started/SKILL.md). | Approves search criteria, safety defaults, and which accounts to connect. |
-| Job discovery | Runs a scheduled watch across employer applicant tracking systems (Greenhouse, Ashby, Lever, Workday, SmartRecruiters), job boards, and web search. Deduplicates against the tracker and a seen list, verifies each posting is live on the employer site, and checks the posted base pay against the owner's floor. | Picks which roles to pursue. |
-| Tailored materials | Writes a resume tailored to each role from the master resume, plus a matching cover letter when the application accepts one. | Reviews materials before submission unless the owner has opted into direct submission for approved roles. |
-| Applications | Fills employer application forms from the master resume and saved answers, and uses the vault for portal sign-ins. | Approves every submission and every legal, arbitration, privacy, or background-check attestation. |
-| Tracking | Keeps a master tracker sheet current. Submitted applications with no reply from a person are marked `Idle`; they move to `Active` only when a recruiter or hiring team member responds. | Confirms status changes that are ambiguous. |
+| Job discovery | Focuses on high-fit leadership and architecture roles and skips pure hands-on individual contributor postings unless the owner asks to apply. Runs a scheduled watch across employer applicant tracking systems (Greenhouse, Ashby, Lever, Workday, SmartRecruiters), job boards, and web search. Deduplicates against the tracker and a seen list, verifies each posting is live on the employer site, and checks the posted base pay against the owner's floor. | Picks which roles to pursue. |
+| Tailored materials | Writes a resume tailored to each role from the master resume. When the form has an optional or required cover letter field, it drafts and attaches a tailored cover letter by default. Resume project entries show the full `github.com/<user>/<repo>` path as visible text so printed copies work. | Reviews materials before submission. |
+| Applications | Fills employer application forms from the master resume and saved answers, and uses the vault for portal sign-ins. Prepares a review summary of each application. | Confirms the review summary before Submit is clicked, and approves every legal, arbitration, privacy, or background-check attestation. |
+| Tracking | Keeps a master tracker sheet current. Submitted applications with no reply from a person are marked `Idle` and stay lightweight: tailored resume, cover letter, brief summary, and tracker row. They move to `Active` only when a recruiter or hiring team member responds, which is also when deeper research and prep begin. | Confirms status changes that are ambiguous. |
 | Company research | When the first human recruiter or HR contact starts at a company, writes a short company brief with sourced facts, including a section on the benefits and policies the owner prioritizes. See [`skills/company-background-brief`](skills/company-background-brief/SKILL.md). | Reads and corrects. |
 | Interview prep | Builds a tiered prep package: a long backup document, a middle guide of about 8 to 10 pages, a short cheat sheet of 3 to 4 pages, one-page sheets per interview scenario, and a coding sheet when a screen may include coding. See [`skills/interview-prep-pack`](skills/interview-prep-pack/SKILL.md). | Chooses which version to use. |
 | Post-rejection follow-up | After a rejection that follows a human screen or interview, drafts a polite request for candid feedback and logs any feedback received. See [`skills/post-rejection-feedback`](skills/post-rejection-feedback/SKILL.md). | Reviews and sends, or declines. Nothing is sent automatically. |
@@ -81,6 +81,19 @@ flowchart LR
 
 The agent does research, drafting, and bookkeeping on its own. Anything that leaves the owner's accounts, makes a legal statement, or exposes credentials passes through a review step that only the owner can clear.
 
+## Application workflow guardrails
+
+These rules shape how much work goes into each application and what the owner confirms before anything is submitted. The full text is in [`agent/operating-rules.md`](agent/operating-rules.md).
+
+- **Target roles.** Full applications go to high-fit leadership and architecture roles. Pure hands-on individual contributor postings are skipped unless the owner explicitly asks to apply.
+- **Cover letters by default.** When an application form has a cover letter field, optional or required, the agent drafts a tailored cover letter and attaches it. The draft waits for the owner's approval before submission.
+- **Print-friendly portfolio links.** Open-source project entries on a resume show the full `github.com/<user>/<repo>` path as visible text, not only as a hidden hyperlink, so a printed copy still carries the link.
+- **Lightweight `Idle` applications.** A submitted application with no human response gets the tailored resume, the cover letter, a brief summary, and a tracker row with status `Idle`. Deep company research, outreach research, and tiered interview prep packs wait until a recruiter or hiring manager responds, or until the owner flags the role as a top-priority target.
+- **One rebuild per round of edits.** Wording, metric, and layout edits to resumes, cover letters, and prep documents are batched, then applied in one rebuild followed by one visual check of the rendered PNG pages.
+- **Truthful claims.** The agent never claims a qualification the owner has not confirmed, such as direct people management when the owner's leadership was through influence. Voluntary self-identification questions use only the preferences the owner confirmed.
+- **Submission gate.** Before Submit is clicked, the owner sees a review summary of the application and explicitly confirms it.
+- **Presentation pages.** Executive-facing presentation pages carry an on-page Light/Dark mode toggle that is independent of the system setting and opens in Light mode.
+
 ## Human-in-the-loop safety model
 
 The machine-readable version of this table is [`guardrails/hitl-policy.yaml`](guardrails/hitl-policy.yaml).
@@ -92,8 +105,8 @@ The machine-readable version of this table is [`guardrails/hitl-policy.yaml`](gu
 | Update the master tracker and interaction logs | Autonomous | Apply the owner's status rules (`Idle` until a person responds, then `Active`). Report changes made. |
 | Write tailored resumes, cover letters, briefs, and prep docs to the owner's drive | Autonomous | Save to the matching company and position folder. |
 | Create a new application portal account | Approval required | Prefer Continue with Google. Otherwise propose Forgot Password with the owner's professional email, then a new account with a vault-generated password. |
-| Submit a job application | Approval required | The owner reviews the filled form, or has explicitly approved direct submission for that role. |
-| Check legal attestations, arbitration agreements, privacy or biometric notices, background-check consent, e-signature | Approval required | Always pause and ask, even when direct submission is otherwise allowed. |
+| Submit a job application | Approval required | The owner reviews a summary of the filled form and attachments, then explicitly confirms that submission. |
+| Check legal attestations, arbitration agreements, privacy or biometric notices, background-check consent, e-signature | Approval required | Always pause and ask, even when the rest of the application is approved. |
 | Send any email, message, or reply (recruiters, feedback requests, follow-ups) | Approval required | Produce a draft for the owner to review. Never send unasked. |
 | Accept, decline, or propose interview times | Approval required | Draft the reply; the owner confirms. |
 | Publish code or documents outside the owner's accounts | Approval required, private first | Push to a private repository first. Make it public only after the owner reviews the scan results and approves. |
@@ -136,6 +149,15 @@ python3 scripts/check_pii.py . --denylist /path/outside/repo/private-denylist.tx
 python3 -m unittest discover -s tests -v
 ```
 
+## Job watch runner
+
+[`scripts/job-watch`](scripts/job-watch/README.md) contains the runnable discovery step behind the daily job watch routine: `collect_watch.py` gathers postings from public employer boards (Greenhouse, Ashby, Lever, Workday, SmartRecruiters, Eightfold, Workable, Oracle Recruiting, Amazon Jobs, and Built In), and `filter_watch.py` narrows them to leadership and senior engineering titles, applies location and date filters, skips postings in a seen list, and removes duplicates. Target locations are passed on the command line, and seen lists are opened read-only.
+
+```bash
+python3 scripts/job-watch/collect_watch.py --out runs/latest --smoke
+python3 scripts/job-watch/filter_watch.py --dir runs/latest
+```
+
 The private denylist (the owner's name, family members, employers, handles, and cities) is kept outside the repository on purpose. Committing it would publish the very terms it protects. The publisher keeps that file locally and passes it at scan time.
 
 ### Publishing flow
@@ -167,9 +189,15 @@ The private denylist (the owner's name, family members, employers, handles, and 
 ├── guardrails/
 │   └── hitl-policy.yaml        # Autonomous, approval-required, and prohibited actions
 ├── scripts/
-│   └── check_pii.py            # PII and secret scanner
+│   ├── check_pii.py            # PII and secret scanner
+│   └── job-watch/              # Job watch runner: collector, filter, board config
+│       ├── README.md
+│       ├── boards.json
+│       ├── collect_watch.py
+│       └── filter_watch.py
 └── tests/
-    └── test_check_pii.py       # Unit tests for the scanner
+    ├── test_check_pii.py       # Unit tests for the scanner
+    └── test_job_watch.py       # Offline unit tests for the job watch filter
 ```
 
 ## Quickstart: adapting the template

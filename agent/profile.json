@@ -5,6 +5,8 @@
   "capabilities": [
     "job discovery across employer applicant tracking systems and job boards",
     "tailored resume and cover letter drafting",
+    "target-role filtering for leadership and architecture roles",
+    "lightweight Idle applications until a human responds",
     "application tracking with Idle and Active statuses",
     "company background briefs on first recruiter contact",
     "tiered interview prep packages",

@@ -1,0 +1,571 @@
+{
+ "_comment": "Daily job watch board config. Only boards verified live when this list was prepared are included. 'aliases' maps a board slug to the company name used for cross-source dedupe. 'amazon_locations' lists the Amazon Jobs location queries (default: nationwide); add your own target cities, and add a regional Built In base such as https://builtin.com/jobs/austin/dev-engineering under builtin.bases if you want one.",
+ "greenhouse": [
+  "databricks",
+  "stripe",
+  "datadog",
+  "gitlab",
+  "okta",
+  "cloudflare",
+  "airbnb",
+  "coinbase",
+  "figma",
+  "anthropic",
+  "twilio",
+  "mongodb",
+  "elastic",
+  "pagerduty",
+  "dropbox",
+  "reddit",
+  "instacart",
+  "lyft",
+  "pinterest",
+  "discord",
+  "gusto",
+  "samsara",
+  "affirm",
+  "brex",
+  "chime",
+  "tanium",
+  "smartsheet",
+  "offerup",
+  "dremio",
+  "vercel",
+  "launchdarkly",
+  "grafanalabs",
+  "cockroachlabs",
+  "netlify",
+  "fastly",
+  "newrelic",
+  "zocdoc",
+  "oscar",
+  "komodohealth",
+  "flatironhealth",
+  "asana",
+  "duolingo",
+  "roblox",
+  "nuro",
+  "waymo",
+  "sofi",
+  "carta",
+  "axon",
+  "calendly",
+  "zoominfo",
+  "webflow",
+  "mixpanel",
+  "airtable",
+  "6sense",
+  "epicgames",
+  "riotgames",
+  "bungie",
+  "amperity",
+  "textio",
+  "pathai",
+  "tebra",
+  "modernhealth",
+  "qualtrics",
+  "chainguard",
+  "flexport",
+  "nintendo",
+  "spacex",
+  "starburst",
+  "fivetran",
+  "streamnative",
+  "singlestore",
+  "yugabyte",
+  "planetscale",
+  "neo4j",
+  "togetherai",
+  "coreweave",
+  "circleci",
+  "buildkite",
+  "jfrog",
+  "orca",
+  "zscaler",
+  "netskope",
+  "bitwarden",
+  "descope",
+  "tailscale",
+  "upbound",
+  "cortex",
+  "roadie",
+  "honeycomb",
+  "sumologic",
+  "axiom",
+  "akuity",
+  "octopusdeploy",
+  "magic",
+  "warp",
+  "cline",
+  "typeface",
+  "cresta",
+  "suki",
+  "elationhealth",
+  "onemedical",
+  "forward",
+  "calm",
+  "talkspace",
+  "doximity",
+  "solera",
+  "coherehealth",
+  "attentive",
+  "doordashusa",
+  "hubspotjobs",
+  "sourcegraph91",
+  "harnessinc",
+  "swordhealth",
+  "salesloft",
+  "lucidmotors",
+  "lattice"
+ ],
+ "ashby": [
+  "snowflake",
+  "openai",
+  "ramp",
+  "notion",
+  "linear",
+  "replit",
+  "supabase",
+  "posthog",
+  "deel",
+  "vanta",
+  "plaid",
+  "confluent",
+  "clickhouse",
+  "modal",
+  "cohere",
+  "perplexity",
+  "harvey",
+  "sierra",
+  "docker",
+  "redis",
+  "abridge",
+  "writer",
+  "langchain",
+  "pinecone",
+  "runway",
+  "elevenlabs",
+  "mercury",
+  "airwallex",
+  "watershed",
+  "vercel",
+  "temporal",
+  "render",
+  "railway",
+  "neon",
+  "zapier",
+  "1password",
+  "coder",
+  "socket",
+  "semgrep",
+  "qualtrics",
+  "airbyte",
+  "astronomer",
+  "prefect",
+  "materialize",
+  "weaviate",
+  "baseten",
+  "anyscale",
+  "runpod",
+  "lambda",
+  "crusoe",
+  "cerebras",
+  "snyk",
+  "wiz",
+  "orca",
+  "stytch",
+  "clerk",
+  "workos",
+  "kong",
+  "opslevel",
+  "launchdarkly",
+  "gruntwork",
+  "poolside",
+  "magic",
+  "cognition",
+  "factory",
+  "warp",
+  "zed",
+  "coderabbit",
+  "greptile",
+  "sweep",
+  "decagon",
+  "nabla",
+  "commure",
+  "healthgorilla",
+  "akasa",
+  "infinitus",
+  "notable",
+  "wellsheet",
+  "oak",
+  "carbonhealth",
+  "sesame",
+  "collective",
+  "grandrounds",
+  "headway",
+  "qumulo",
+  "amplitude",
+  "benchling",
+  "cribl",
+  "hinge-health",
+  "color-health",
+  "superhuman%20platform%20inc",
+  "brightwheel"
+ ],
+ "lever": [
+  "palantir",
+  "zoox",
+  "outreach",
+  "veeva",
+  "rover",
+  "blueorigin",
+  "sonarsource",
+  "canvasmedical",
+  "aledade",
+  "everlywell",
+  "ro",
+  "vida",
+  "sesame",
+  "transcarent",
+  "includedhealth",
+  "ribbon",
+  "arcadia",
+  "nomihealth",
+  "lyrahealth"
+ ],
+ "workday": [
+  [
+   "zillow",
+   5,
+   "Zillow_Group_External"
+  ],
+  [
+   "tmobile",
+   1,
+   "External"
+  ],
+  [
+   "expedia",
+   108,
+   "search"
+  ],
+  [
+   "nordstrom",
+   501,
+   "nordstrom_careers"
+  ],
+  [
+   "salesforce",
+   12,
+   "External_Career_Site"
+  ],
+  [
+   "remitly",
+   5,
+   "Remitly_Careers"
+  ],
+  [
+   "boeing",
+   1,
+   "EXTERNAL_CAREERS"
+  ],
+  [
+   "multicare",
+   1,
+   "MultiCare"
+  ],
+  [
+   "workday",
+   5,
+   "Workday"
+  ],
+  [
+   "adobe",
+   5,
+   "external_experienced"
+  ],
+  [
+   "nvidia",
+   5,
+   "NVIDIAExternalCareerSite"
+  ],
+  [
+   "intel",
+   1,
+   "External"
+  ],
+  [
+   "hp",
+   5,
+   "ExternalCareerSite"
+  ],
+  [
+   "disney",
+   5,
+   "disneycareer"
+  ],
+  [
+   "capitalone",
+   12,
+   "Capital_One"
+  ],
+  [
+   "mastercard",
+   1,
+   "CorporateCareers"
+  ],
+  [
+   "cvshealth",
+   1,
+   "cvs_health_careers"
+  ],
+  [
+   "humana",
+   5,
+   "Humana_External_Career_Site"
+  ],
+  [
+   "elevancehealth",
+   1,
+   "ANT"
+  ],
+  [
+   "cigna",
+   5,
+   "cignacareers"
+  ],
+  [
+   "zoom",
+   5,
+   "Zoom"
+  ],
+  [
+   "crowdstrike",
+   5,
+   "crowdstrikecareers"
+  ],
+  [
+   "motorolasolutions",
+   5,
+   "Careers"
+  ],
+  [
+   "dexcom",
+   1,
+   "Dexcom"
+  ],
+  [
+   "postman",
+   108,
+   "careers"
+  ],
+  [
+   "ffive",
+   5,
+   "f5jobs"
+  ],
+  [
+   "tempus",
+   5,
+   "Tempus_Careers"
+  ],
+  [
+   "devoted",
+   1,
+   "Devoted"
+  ],
+  [
+   "cityblockhealth",
+   1,
+   "CityblockExternalCareerSite"
+  ],
+  [
+   "verily",
+   1,
+   "Verily_Careers"
+  ],
+  [
+   "unitytech",
+   1,
+   "Unity"
+  ]
+ ],
+ "workday_queries": [
+  "director engineering",
+  "director software",
+  "head of engineering",
+  "vice president engineering",
+  "principal engineer",
+  "distinguished",
+  "agentic",
+  "developer productivity",
+  "AI platform"
+ ],
+ "smartrecruiters": [
+  "Experian",
+  "Acumatica",
+  "BoschGroup",
+  "ServiceNow",
+  "Ubisoft2",
+  "Canva",
+  "NielsenIQ",
+  "DeliveryHero",
+  "Freshworks",
+  "AristaNetworks",
+  "LinkedIn3",
+  "Intuitive",
+  "AveryDennison"
+ ],
+ "eightfold": [
+  [
+   "circana",
+   "circana.com"
+  ],
+  [
+   "dolby",
+   "dolby.com"
+  ],
+  [
+   "paypal",
+   "paypal.com"
+  ],
+  [
+   "twilio",
+   "twilio.com"
+  ],
+  [
+   "hp",
+   "hp.com"
+  ],
+  [
+   "nvidia",
+   "nvidia.com"
+  ],
+  [
+   "eaton",
+   "eaton.com"
+  ],
+  [
+   "lamresearch",
+   "lamresearch.com"
+  ],
+  [
+   "morganstanley",
+   "morganstanley.com"
+  ],
+  [
+   "citi",
+   "citi.com"
+  ],
+  [
+   "micron",
+   "micron.com"
+  ],
+  [
+   "appliedmaterials",
+   "appliedmaterials.com"
+  ],
+  [
+   "bms",
+   "bms.com"
+  ]
+ ],
+ "eightfold_queries": [
+  "director engineering",
+  "head of engineering",
+  "principal engineer",
+  "AI platform"
+ ],
+ "workable": [
+  "seeq",
+  "innovaccer-analytics"
+ ],
+ "oracle": [
+  [
+   "icertis",
+   "iaaviz.fa.ocs.oraclecloud.com",
+   "Jobs-at-Icertis"
+  ]
+ ],
+ "builtin": {
+  "bases": [
+   "https://builtin.com/jobs/dev-engineering",
+   "https://builtin.com/jobs/remote/dev-engineering"
+  ],
+  "queries": [
+   "director engineering",
+   "head of engineering",
+   "director AI",
+   "developer productivity",
+   "principal engineer"
+  ],
+  "pages": 2
+ },
+ "amazon_locations": [
+  "United States"
+ ],
+ "aliases": {
+  "doordashusa": "doordash",
+  "hubspotjobs": "hubspot",
+  "sourcegraph91": "sourcegraph",
+  "harnessinc": "harness",
+  "swordhealth": "sword",
+  "salesloft": "clari",
+  "hinge-health": "hingehealth",
+  "color-health": "color",
+  "superhuman%20platform%20inc": "grammarly",
+  "ffive": "f5",
+  "unitytech": "unity",
+  "cityblockhealth": "cityblock",
+  "BoschGroup": "bosch",
+  "Ubisoft2": "ubisoft",
+  "LinkedIn3": "linkedin",
+  "innovaccer-analytics": "innovaccer"
+ },
+ "relocated_greenhouse_404": {
+  "doordash": "greenhouse:doordashusa",
+  "hubspot": "greenhouse:hubspotjobs",
+  "sourcegraph": "greenhouse:sourcegraph91",
+  "harness": "greenhouse:harnessinc (already listed)",
+  "sword": "greenhouse:swordhealth (already listed)",
+  "clari": "greenhouse:salesloft (Clari merged into Salesloft)",
+  "snyk": "ashby:snyk (already listed)",
+  "headway": "ashby:headway",
+  "qumulo": "ashby:qumulo",
+  "amplitude": "ashby:amplitude",
+  "benchling": "ashby:benchling",
+  "cribl": "ashby:cribl",
+  "hingehealth": "ashby:hinge-health",
+  "color": "ashby:color-health",
+  "grammarly": "ashby:superhuman%20platform%20inc (Grammarly now Superhuman)",
+  "springhealth": "ashby: board addressed by its Ashby board UUID instead of a name slug (omitted from this public list; add it in your private copy)",
+  "outreach": "lever:outreach (already listed)",
+  "ro": "lever:ro (already listed)",
+  "includedhealth": "lever:includedhealth (already listed)",
+  "rover": "lever:rover (already listed)",
+  "nomihealth": "lever:nomihealth",
+  "lyrahealth": "lever:lyrahealth",
+  "canva": "smartrecruiters:Canva",
+  "remitly": "workday:remitly/Remitly_Careers (already listed)",
+  "nvidia": "workday:nvidia (already listed)",
+  "postman": "workday:postman/careers",
+  "f5": "workday:ffive/f5jobs",
+  "tempus": "workday:tempus/Tempus_Careers",
+  "devotedhealth": "workday:devoted/Devoted",
+  "cityblockhealth": "workday:cityblockhealth/CityblockExternalCareerSite",
+  "verily": "workday:verily/Verily_Careers",
+  "unity": "workday:unitytech/Unity",
+  "seeq": "workable:seeq",
+  "innovaccer": "workable:innovaccer-analytics",
+  "icertis": "oracle:Jobs-at-Icertis"
+ },
+ "pruned_greenhouse_404": {
+  "highspot": "highspot.com/careers redirects to Seismic; no supported ATS board found",
+  "docusign": "moved to iCIMS (hubcareers-docusign.icims.com); TLS connection failed during checks; use Built In / web search fallback",
+  "spotify": "custom site lifeatspotify.com; public job search API returned 0 results; use Built In / web search fallback",
+  "valve": "custom site valvesoftware.com/en/jobs (small list, no leadership titles); skipped",
+  "tigergraph": "moved to careers.kula.ai/tigergraph (unsupported ATS, 4 small roles); skipped",
+  "zipwhip": "acquired by Twilio; no board",
+  "carbonhealth": "Workday carbonhealth/Careers returned 429/500 and Rippling board is Cloudflare-blocked; use Built In / web search fallback"
+ }
+}
