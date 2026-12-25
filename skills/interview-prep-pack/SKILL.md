@@ -7,6 +7,10 @@ description: >-
 ---
 # Interview Prep Pack
 
+## When to run
+
+Run when a recruiter or hiring manager has responded and a screen or interview is coming up, or when the owner flags a role as a top-priority target. Do not build a prep pack for an `Idle` application that has had no human response.
+
 ## Goal
 
 Give the owner prep that is useful but not overwhelming. Long documents are kept as backup; the owner gets shorter versions to actually read and glance at.
@@ -30,12 +34,14 @@ Give the owner prep that is useful but not overwhelming. Long documents are kept
 
 1. Confirm the interview details and round type.
 2. Map the posting's requirements to specific evidence from the master resume. Present leadership at full strength with ownership verbs, and do not undersell scope.
-3. Draft likely questions and answers in the owner's voice, including the reason for looking and comp expectations based on the owner's floor.
+3. Draft likely questions and answers in the owner's voice, including the reason for looking and comp expectations based on the owner's floor. Describe the owner's leadership exactly as the master resume does, and do not turn leadership through influence into direct people management.
 4. Prepare questions for the interviewer.
 5. Build the long document first, then condense into the middle guide, short cheat sheet, and scenario sheets.
 6. Write in plain prose with no em dashes.
-7. Save every version to the position's folder in the owner's job-search drive, and log the prep in the interaction log.
-8. Send the owner the short cheat sheet first, with links to the other versions.
+7. Batch later wording and layout edits, then apply them in one rebuild and check the rendered PNG pages once.
+8. If a prep document is delivered as an executive-facing presentation page, give it an on-page Light/Dark mode toggle that is independent of the system setting and opens in Light mode.
+9. Save every version to the position's folder in the owner's job-search drive, and log the prep in the interaction log.
+10. Send the owner the short cheat sheet first, with links to the other versions.
 
 ## Boundaries
 
