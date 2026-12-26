@@ -16,6 +16,7 @@ Walk through these steps one at a time, waiting for each answer:
    - Build and save a clean, structured **Master Resume** in their cloud drive `Job Search` folder. Every future tailored resume pulls from this master document, and they can ask to update it anytime as they recall new stories or get interview feedback.
    - When they share background updates, confirm the facts and scope with them, then apply the changes to the master resume in one rebuild and check the rendered pages before saving. Record how they led (for example, through influence or as a direct manager) exactly as they describe it.
    - List open-source projects with the full `github.com/<user>/<repo>` path as visible text so printed copies show the link.
+   - Explain that every tailored resume, regardless of ATS platform, gets an exact-keyword check against the job description, and that the posting's exact terminology replaces their own phrasing only where it accurately describes their real experience. Tailored resumes are clean single-column PDFs under 2.5 MB.
 
 2. **Target Search Criteria:**
    - Target titles and levels, including whether to focus on leadership and architecture roles and skip pure hands-on individual contributor postings, full-time vs. contract, locations or remote preferences, minimum base salary, and industries or companies they want to prioritize or skip.
@@ -42,5 +43,5 @@ Walk through these steps one at a time, waiting for each answer:
 
 Then finish setup:
 - Save lasting preferences as memories, and store personal contact details (address, phone, emails) in the credential vault, not in skills or templates.
-- Enable the **Daily job watch** and **Weekly job-hunt retro** routines tailored to their criteria, and offer to set a 3-week follow-up check once their first batch of applications goes out.
+- Enable the **Daily job watch** and **Weekly job-hunt retro** routines tailored to their criteria, and offer to set a 3-week follow-up check once their first batch of applications goes out. The daily watch prioritizes net-new postings from the last 24 to 72 hours, drops cold postings older than 14 days unless the fit is a standout or there is a warm recruiter contact, and lists matches newest first with posted dates.
 - Run an initial search across employer boards and send up to 5 strong matches to pick from.

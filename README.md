@@ -11,8 +11,8 @@ Hunter covers the job search from finding roles to following up after a decision
 | Stage | What the agent does | Where the human decides |
 | --- | --- | --- |
 | Onboarding | Interviews the owner, builds an updatable master resume, creates the Drive folder tree and tracker sheet, records target roles, pay floor, voice, and standard application answers. See [`skills/job-hunter-getting-started`](skills/job-hunter-getting-started/SKILL.md). | Approves search criteria, safety defaults, and which accounts to connect. |
-| Job discovery | Focuses on high-fit leadership and architecture roles and skips pure hands-on individual contributor postings unless the owner asks to apply. Runs a scheduled watch across employer applicant tracking systems (Greenhouse, Ashby, Lever, Workday, SmartRecruiters), job boards, and web search. Deduplicates against the tracker and a seen list, verifies each posting is live on the employer site, and checks the posted base pay against the owner's floor. | Picks which roles to pursue. |
-| Tailored materials | Writes a resume tailored to each role from the master resume. When the form has an optional or required cover letter field, it drafts and attaches a tailored cover letter by default. Resume project entries show the full `github.com/<user>/<repo>` path as visible text so printed copies work. | Reviews materials before submission. |
+| Job discovery | Focuses on high-fit leadership and architecture roles and skips pure hands-on individual contributor postings unless the owner asks to apply. Runs a scheduled watch across employer applicant tracking systems (Greenhouse, Ashby, Lever, Workday, SmartRecruiters), job boards, and web search. Deduplicates against the tracker and a seen list, verifies each posting is live on the employer site, and checks the posted base pay against the owner's floor. Prioritizes net-new postings from the last 24 to 72 hours, drops cold postings older than 14 days unless the fit is a standout or there is a warm recruiter contact, and lists matches newest first with their posted dates. | Picks which roles to pursue. |
+| Tailored materials | Writes a resume tailored to each role from the master resume. When the form has an optional or required cover letter field, it drafts and attaches a tailored cover letter by default. On every tailored resume pass, regardless of ATS platform, it runs an exact-keyword check against the job description and replaces the candidate's own phrasing with the posting's exact terminology wherever that wording accurately describes real experience. Resume project entries show the full `github.com/<user>/<repo>` path as visible text so printed copies work. | Reviews materials before submission. |
 | Applications | Fills employer application forms from the master resume and saved answers, and uses the vault for portal sign-ins. Prepares a review summary of each application. | Confirms the review summary before Submit is clicked, and approves every legal, arbitration, privacy, or background-check attestation. |
 | Tracking | Keeps a master tracker sheet current. Submitted applications with no reply from a person are marked `Idle` and stay lightweight: tailored resume, cover letter, brief summary, and tracker row. They move to `Active` only when a recruiter or hiring team member responds, which is also when deeper research and prep begin. | Confirms status changes that are ambiguous. |
 | Company research | When the first human recruiter or HR contact starts at a company, writes a short company brief with sourced facts, including a section on the benefits and policies the owner prioritizes. See [`skills/company-background-brief`](skills/company-background-brief/SKILL.md). | Reads and corrects. |
@@ -94,6 +94,31 @@ These rules shape how much work goes into each application and what the owner co
 - **Submission gate.** Before Submit is clicked, the owner sees a review summary of the application and explicitly confirms it.
 - **Presentation pages.** Executive-facing presentation pages carry an on-page Light/Dark mode toggle that is independent of the system setting and opens in Light mode.
 
+## Why posting freshness and exact keywords matter
+
+These notes explain the timing and keyword rules used by the daily job watch and the resume tailoring step.
+
+### Application timing and freshness
+
+ATS AI matchers, such as Greenhouse Talent Matching, bucket applicants by qualification match and sort by application date within each bucket. Recruiters work through the top buckets in date order and often stop once enough screens are booked. Applying within 24 to 72 hours of a posting going up puts a strong candidate near the front of that line, while applications to stale postings rarely convert.
+
+For that reason the daily job watch:
+
+- Prioritizes net-new postings from the last 24 to 72 hours.
+- Drops cold postings older than 14 days, unless the fit is a standout or there is a warm recruiter contact.
+- Orders surfaced matches newest first and shows the posted date for each one.
+
+### Exact keywords in the resume itself
+
+ATS AI matching reads only the resume file. It ignores cover letters and free-text answers on the application form. Recruiter keyword search, such as Greenhouse Talent Filtering, uses exact string matching and does not expand synonyms. A resume that lists "CI/CD" will not match a recruiter search for "continuous integration" even when the work is the same.
+
+On every tailored resume pass, regardless of ATS platform, the agent runs an exact-keyword check against the job description. Where the posting's terminology accurately describes the owner's real experience, it replaces the owner's own phrasing with the posting's exact terms. It never adds a term that the experience does not support.
+
+### Screening questions and parsing
+
+- Auto-reject rules run on yes/no and dropdown screening questions, not on resume text. Those answers come from the owner's confirmed standard application answers, and legal or consent questions still pause for approval.
+- Tailored resumes are exported as clean single-column PDFs under 2.5 MB, with no tables, sidebars, text boxes, or contact information in headers or footers. Layouts that break these rules can fail to parse without any visible error.
+
 ## Human-in-the-loop safety model
 
 The machine-readable version of this table is [`guardrails/hitl-policy.yaml`](guardrails/hitl-policy.yaml).
@@ -151,7 +176,7 @@ python3 -m unittest discover -s tests -v
 
 ## Job watch runner
 
-[`scripts/job-watch`](scripts/job-watch/README.md) contains the runnable discovery step behind the daily job watch routine: `collect_watch.py` gathers postings from public employer boards (Greenhouse, Ashby, Lever, Workday, SmartRecruiters, Eightfold, Workable, Oracle Recruiting, Amazon Jobs, and Built In), and `filter_watch.py` narrows them to leadership and senior engineering titles, applies location and date filters, skips postings in a seen list, and removes duplicates. Target locations are passed on the command line, and seen lists are opened read-only.
+[`scripts/job-watch`](scripts/job-watch/README.md) contains the runnable discovery step behind the daily job watch routine: `collect_watch.py` gathers postings from public employer boards (Greenhouse, Ashby, Lever, Workday, SmartRecruiters, Eightfold, Workable, Oracle Recruiting, Amazon Jobs, and Built In), and `filter_watch.py` narrows them to leadership and senior engineering titles, applies location and date filters, skips postings in a seen list, and removes duplicates. Target locations are passed on the command line, and seen lists are opened read-only. Each candidate carries a `posted_date`, which the routine uses to apply the freshness rules in [Why posting freshness and exact keywords matter](#why-posting-freshness-and-exact-keywords-matter).
 
 ```bash
 python3 scripts/job-watch/collect_watch.py --out runs/latest --smoke
