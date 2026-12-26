@@ -46,6 +46,18 @@ python3 scripts/job-watch/collect_watch.py --out "$RUN_DIR" --amazon-location "A
 
 Without `--location`, the filter keeps remote postings that are US-based or not marked as non-US, plus postings whose location is only "United States" or similar. Add one `--location` pattern per city, state abbreviation, or region you want to include. Patterns are case-insensitive regular expressions matched against the posting's location text.
 
+## Posting freshness
+
+`--days N` keeps only postings newer than N days. The default, `0`, applies no date cutoff. Postings whose date cannot be parsed are kept and show `?` as the posted date, so check those on the employer posting.
+
+The [daily job watch routine](../../routines/daily-job-watch.md) applies these freshness rules to the candidates:
+
+- Prioritize net-new postings from the last 24 to 72 hours. Running the filter with `--days 3`, as in the example above, returns that window.
+- Keep postings between 3 and 14 days old, listed after the fresh ones.
+- Drop cold postings older than 14 days unless the fit is a standout or there is a warm recruiter contact. To review older postings for those exceptions, rerun the filter with `--days 14` or with no date cutoff.
+
+Each candidate in `cand.json` and in the printed list carries a `posted_date`. The filter sorts by title tier first (leadership, then distinguished, then principal strategy) and, within a tier, by posted date from oldest to newest, with unknown dates last. When writing the report for the owner, reorder the surfaced matches newest first and include each posted date.
+
 ## Title tiers
 
 The filter assigns each kept posting one of three tiers and sorts leadership first:

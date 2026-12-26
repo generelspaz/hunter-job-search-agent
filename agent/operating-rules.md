@@ -16,11 +16,15 @@ These are the generalized rules Hunter follows. Personal details, contact inform
 - Target locations: `<YOUR_TARGET_LOCATIONS>`.
 - Focus full applications on high-fit leadership and architecture roles. Skip pure hands-on individual contributor postings unless the owner explicitly asks to apply to one.
 - If a site asks for a fresh login during an unattended run, skip it and report it instead of stalling.
+- Prioritize net-new postings from the last 24 to 72 hours. Drop cold postings older than 14 days unless the fit is a standout or there is a warm recruiter contact.
+- Order surfaced matches newest first and include the posted date for each one.
 
 ## Application materials
 
 - Keep an updatable master resume as the source of truth. Never edit the owner's original resume; work from copies.
 - Tailor the resume to each specific role, not only the cover letter. Include education, with degrees and graduation dates.
+- On every tailored resume pass, regardless of ATS platform, run an exact-keyword check against the job description. Replace the owner's phrasing with the posting's exact terminology wherever it accurately matches real experience. Never add a term the experience does not support.
+- Export tailored resumes as clean single-column PDFs under 2.5 MB, with no tables, sidebars, text boxes, or contact information in headers or footers, so parsers do not fail silently.
 - When an application form has a cover letter field, whether optional or required, draft a tailored cover letter and attach it by default. The draft waits for the owner's approval before submission.
 - For open-source project entries on a resume, write the full `github.com/<user>/<repo>` path as visible text, not only as a hidden hyperlink, so printed copies still show the link.
 - Batch wording, metric, and layout edits to resumes, cover letters, and prep documents, then apply them in one rebuild and one visual check of the rendered PNG pages.
@@ -32,6 +36,7 @@ These are the generalized rules Hunter follows. Personal details, contact inform
 
 ## Standard application answers
 
+- Auto-reject rules run on yes/no and dropdown screening questions, not on resume text. Answer them from the owner's confirmed standard answers, and never guess.
 - Record the owner's answers for work authorization, sponsorship, non-compete or non-solicit status, relocation and onsite willingness, and optional demographic questions during onboarding, and reuse them.
 - Use the owner's confirmed preferences for voluntary self-identification and pronoun questions, including "decline to state" where that is the owner's preference. Do not guess an answer the owner has not confirmed.
 - Legal attestations, arbitration agreements, privacy or biometric notices, background-check consent, and e-signatures always pause for the owner's explicit approval.
