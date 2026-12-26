@@ -567,5 +567,86 @@
   "tigergraph": "moved to careers.kula.ai/tigergraph (unsupported ATS, 4 small roles); skipped",
   "zipwhip": "acquired by Twilio; no board",
   "carbonhealth": "Workday carbonhealth/Careers returned 429/500 and Rippling board is Cloudflare-blocked; use Built In / web search fallback"
- }
+ },
+ "google": {
+  "enabled": true,
+  "queries": [
+   "director engineering",
+   "head of engineering",
+   "principal engineer",
+   "engineering director"
+  ],
+  "location": "",
+  "pages": 2
+ },
+ "apple": {
+  "enabled": true,
+  "queries": [
+   "director engineering",
+   "engineering director",
+   "principal engineer"
+  ],
+  "pages": 2
+ },
+ "netflix": {
+  "enabled": true,
+  "queries": [
+   "director engineering",
+   "engineering manager",
+   "principal"
+  ],
+  "pages": 2
+ },
+ "meta": {
+  "enabled": true,
+  "queries": [
+   "director engineering",
+   "head of engineering",
+   "principal engineer"
+  ]
+ },
+ "icims": [],
+ "successfactors": [
+  {
+   "company": "ey",
+   "host": "careers.ey.com"
+  },
+  {
+   "company": "zf",
+   "host": "jobs.zf.com"
+  },
+  {
+   "company": "scania",
+   "host": "jobs.scania.com"
+  }
+ ],
+ "successfactors_queries": [
+  "director engineering",
+  "head of engineering",
+  "principal engineer"
+ ],
+ "phenom": [
+  {
+   "company": "cvshealth",
+   "host": "jobs.cvshealth.com",
+   "locale": "us/en"
+  },
+  {
+   "company": "ups",
+   "host": "www.jobs-ups.com",
+   "locale": "global/en"
+  }
+ ],
+ "phenom_queries": [
+  "director engineering",
+  "head of engineering",
+  "principal engineer"
+ ],
+ "bamboohr": [
+  "vendasta",
+  "401auto"
+ ],
+ "rippling": [
+  "rippling"
+ ]
 }

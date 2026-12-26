@@ -145,3 +145,257 @@ class ConfigTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+NEW_SOURCES = ["google", "apple", "netflix", "meta", "icims", "successfactors", "phenom", "bamboohr", "rippling"]
+
+
+def google_page(jobs):
+    payload = json.dumps([jobs, None, len(jobs)])
+    return "<html><script>AF_initDataCallback({key: 'ds:1', hash: '2', data:" + payload + ", sideChannel: {}});</script></html>"
+
+
+def google_job(jid, title, locs, posted=None):
+    j = [None] * 13
+    j[0], j[1], j[7] = jid, title, "Google"
+    j[3], j[4] = [None, "<p>Build &amp; lead</p>"], [None, "<ul><li>Teams</li></ul>"]
+    j[9] = [[loc] for loc in locs]
+    j[12] = [posted] if posted else None
+    return j
+
+
+def apple_page(results):
+    inner = json.dumps({"loaderData": {"search": {"searchResults": results}}})
+    return "<script>window.__staticRouterHydrationData = JSON.parse(" + json.dumps(inner) + ");</script>"
+
+
+class FakeFetch:
+    """Replaces paced_fetch with canned responses keyed by STAT key prefix. Records calls."""
+
+    def __init__(self, responses):
+        self.responses = responses
+        self.calls = []
+
+    def __call__(self, u, key, data=None, accept="text/html", retries=2, **kw):
+        self.calls.append((u, key))
+        for prefix, resp in self.responses.items():
+            if key.startswith(prefix):
+                return resp(u) if callable(resp) else resp
+        return "404", ""
+
+
+class MultiAtsConfigTests(unittest.TestCase):
+    def setUp(self):
+        self.boards = json.loads((JW / "boards.json").read_text())
+
+    def test_new_keys_present_with_expected_shapes(self):
+        b = self.boards
+        for key in ["google", "apple", "netflix", "meta"]:
+            self.assertIsInstance(b[key], dict, key)
+            self.assertTrue(b[key]["queries"], key)
+            self.assertTrue(all(isinstance(q, str) and q for q in b[key]["queries"]), key)
+        self.assertEqual(b["google"].get("location", ""), "")
+        self.assertEqual(b["icims"], [])
+        for key in ["successfactors", "phenom"]:
+            self.assertIsInstance(b[key], list, key)
+            for entry in b[key]:
+                self.assertTrue(entry["host"], entry)
+                self.assertTrue(entry["company"], entry)
+        for entry in b["phenom"]:
+            self.assertRegex(entry["locale"], r"^[a-z]+/[a-z]+$")
+        for key in ["bamboohr", "rippling", "successfactors_queries", "phenom_queries"]:
+            self.assertIsInstance(b[key], list, key)
+            self.assertTrue(b[key], key)
+
+    def test_example_tenants(self):
+        self.assertEqual([e["host"] for e in self.boards["successfactors"]],
+                         ["careers.ey.com", "jobs.zf.com", "jobs.scania.com"])
+        self.assertEqual([(e["host"], e["locale"]) for e in self.boards["phenom"]],
+                         [("jobs.cvshealth.com", "us/en"), ("www.jobs-ups.com", "global/en")])
+
+    def test_existing_amazon_default_unchanged(self):
+        self.assertEqual(self.boards["amazon_locations"], ["United States"])
+
+
+class EmployerSourceTests(unittest.TestCase):
+    def test_new_sources_count_as_employer_boards(self):
+        with tempfile.TemporaryDirectory() as d:
+            rows = []
+            for i, src in enumerate(NEW_SOURCES):
+                rows.append({"src": src, "company": "examplecorp", "id": f"e{i}", "title": f"Director of Engineering {src.title()}",
+                             "location": "Remote - US", "url": f"https://example.com/{src}/{i}", "posted": "2026-12-20"})
+                rows.append({"src": "builtin", "company": "ExampleCorp", "id": f"b{i}", "title": f"Director of Engineering {src.title()}",
+                             "location": "Remote - US", "url": f"https://example.com/builtin/{i}", "posted": "2026-12-20"})
+            Path(d, "all.json").write_text(json.dumps(rows))
+            import contextlib
+            import io
+            with contextlib.redirect_stdout(io.StringIO()):
+                fw.main(["--dir", d])
+            out = json.loads(Path(d, "cand.json").read_text())
+        self.assertEqual(sorted(x["src"] for x in out), sorted(NEW_SOURCES))
+
+
+class MultiAtsParserTests(unittest.TestCase):
+    def setUp(self):
+        self.saved = (cw.paced_fetch, list(cw.NOTES), dict(cw.STAT))
+        cw.NOTES.clear()
+        self.addCleanup(self.restore)
+
+    def restore(self):
+        cw.paced_fetch, notes, stat = self.saved
+        cw.NOTES[:] = notes
+        cw.STAT.clear()
+        cw.STAT.update(stat)
+
+    def use(self, responses):
+        fake = FakeFetch(responses)
+        cw.paced_fetch = fake
+        return fake
+
+    def test_helpers(self):
+        self.assertEqual(cw.clean("<p>Head&nbsp;of  <b>Engineering</b></p>"), "Head of Engineering")
+        self.assertEqual(cw.slugify("Director, Engineering (Platform)"), "director-engineering-platform")
+        self.assertTrue(cw.looks_blocked("<title>Just a moment...</title>"))
+        self.assertFalse(cw.looks_blocked("<html>jobs</html>"))
+        self.assertIsNone(cw.as_json("not json"))
+        self.assertEqual(cw.queries_for({"queries": ["a", "b"]}, ["d"], True), ["a"])
+        self.assertEqual(cw.queries_for({}, ["d"], False), ["d"])
+        self.assertEqual(cw.datetime_iso(946684800), "2000-01-01T00:00:00+00:00")
+        self.assertEqual(cw.datetime_iso(1766275200000), "2025-12-21T00:00:00+00:00")
+        self.assertIsNone(cw.datetime_iso("n/a"))
+
+    def test_google_parses_embedded_results(self):
+        page = google_page([google_job("111", "Director of Engineering", ["Austin, TX, USA", "Remote"], 1766275200000),
+                            google_job("111", "Director of Engineering", ["Austin, TX, USA"]),
+                            google_job("222", "Principal Engineer", ["Mountain View, CA, USA"])])
+        fake = self.use({"google:": ("200", page)})
+        out = cw.google_careers({"queries": ["director engineering"], "pages": 2}, smoke=True)
+        self.assertEqual([x["id"] for x in out], ["111", "222"])
+        self.assertEqual(out[0]["location"], "Austin, TX, USA | Remote")
+        self.assertEqual(out[0]["posted"], "2025-12-21T00:00:00+00:00")
+        self.assertIn("Build & lead", out[0]["desc"])
+        self.assertEqual(out[0]["url"], "https://www.google.com/about/careers/applications/jobs/results/111-director-of-engineering")
+        self.assertEqual(len(fake.calls), 1)
+
+    def test_google_missing_data_block_records_note(self):
+        self.use({"google:": ("200", "<html>layout changed</html>")})
+        self.assertEqual(cw.google_careers({"queries": ["q"]}, smoke=True), [])
+        self.assertTrue(any("results data block not found" in n for n in cw.NOTES))
+
+    def test_apple_parses_hydration_data(self):
+        page = apple_page([
+            {"positionId": "200", "postingTitle": "Engineering Director ", "transformedPostingTitle": "engineering-director",
+             "locations": [{"name": "Austin"}], "homeOffice": True, "postDateInGMT": "2026-12-20T10:00:00.000Z", "jobSummary": "Lead teams"},
+        ])
+        self.use({"apple:": ("200", page)})
+        out = cw.apple_jobs({"queries": ["engineering director"]}, smoke=True)
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["title"], "Engineering Director")
+        self.assertEqual(out[0]["location"], "Austin [remote]")
+        self.assertEqual(out[0]["url"], "https://jobs.apple.com/en-us/details/200/engineering-director")
+
+    def test_netflix_parses_positions(self):
+        body = json.dumps({"positions": [
+            {"id": 7, "name": "Director, Engineering", "locations": ["USA - Remote"], "work_location_option": "remote",
+             "t_create": 1766275200000, "canonicalPositionUrl": "https://explore.jobs.netflix.net/careers/job/7"},
+        ]})
+        self.use({"netflix:": ("200", body)})
+        out = cw.netflix_jobs({"queries": ["director engineering"]}, smoke=True)
+        self.assertEqual(out[0]["id"], "7")
+        self.assertEqual(out[0]["location"], "USA - Remote [remote]")
+        self.assertEqual(out[0]["posted"], "2025-12-21T00:00:00+00:00")
+
+    def test_meta_without_session_token_records_fallback(self):
+        self.use({"meta:": ("400", "bad request")})
+        self.assertEqual(cw.meta_careers({"queries": ["director engineering"]}, smoke=True), [])
+        self.assertTrue(any(n.startswith("meta careers") and "fallback" in n for n in cw.NOTES))
+
+    def test_icims_connection_failure_falls_back(self):
+        self.use({"icims:": ("000", "")})
+        out = cw.icims({"company": "examplecorp", "host": "careers-examplecorp.icims.com"})
+        self.assertEqual(out, [])
+        self.assertTrue(any("connection/TLS failed" in n and "fallback" in n for n in cw.NOTES))
+
+    def test_icims_parses_listing_rows(self):
+        body = ('<div class="row iCIMS_JobsTable"><div class="iCIMS_JobListing">'
+                '<a href="https://careers-examplecorp.icims.com/jobs/3210/director-engineering/job?in_iframe=1">'
+                '<h2>Director of Engineering</h2></a>'
+                '<span class="iCIMS_JobHeaderField">Job Locations</span> <span>US-TX-Austin</span>'
+                '</div></div>')
+        self.use({"icims:": ("200", body)})
+        out = cw.icims("careers-examplecorp.icims.com", smoke=True)
+        self.assertEqual([x["id"] for x in out], ["3210"])
+        self.assertEqual(out[0]["title"], "Director of Engineering")
+        self.assertEqual(out[0]["location"], "US-TX-Austin")
+
+    def test_successfactors_table_layout(self):
+        body = ('<table><tr class="data-row"><td><a href="/job/Austin-Director-Engineering/9001/" class="jobTitle-link">Director of Engineering</a></td>'
+                '<td><span class="jobLocation">Austin, TX, US</span></td></tr></table>')
+        self.use({"sf:": ("200", body)})
+        out = cw.successfactors({"company": "examplecorp", "host": "jobs.examplecorp.com"}, ["director engineering"], smoke=True)
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["id"], "9001")
+        self.assertEqual(out[0]["location"], "Austin, TX, US")
+        self.assertEqual(out[0]["url"], "https://jobs.examplecorp.com/job/Austin-Director-Engineering/9001/")
+
+    def test_successfactors_tile_layout(self):
+        body = ('<div class="row job job-row"><a class="jobTitle-link" href="/job/Stockholm-Head-of-Engineering/4242/">Head of Engineering</a>'
+                '<div class="section-field location"><span>Location</span> Stockholm, SE</div>'
+                '<span>Date Posted</span> <span>Dec 20, 2026</span></div>')
+        self.use({"sf:": ("200", body)})
+        out = cw.successfactors("jobs.examplecorp.com", ["head of engineering"], smoke=True)
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["id"], "4242")
+        self.assertEqual(out[0]["location"], "Stockholm, SE")
+        self.assertEqual(out[0]["posted"], "Dec 20, 2026")
+
+    def test_phenom_parses_refine_search(self):
+        body = json.dumps({"refineSearch": {"data": {"jobs": [
+            {"jobSeqNo": "R55", "title": "Director, Software Engineering", "cityStateCountry": "Austin, TX, United States",
+             "isRemote": True, "postedDate": "2026-12-20T00:00:00.000+0000", "descriptionTeaser": "Lead"},
+        ]}}})
+        fake = self.use({"phenom:": ("200", body)})
+        out = cw.phenom({"company": "examplecorp", "host": "jobs.examplecorp.com", "locale": "global/en"}, ["director"], smoke=True)
+        self.assertEqual(out[0]["id"], "R55")
+        self.assertEqual(out[0]["location"], "Austin, TX, United States [remote]")
+        self.assertEqual(out[0]["url"], "https://jobs.examplecorp.com/global/en/job/R55")
+        self.assertTrue(fake.calls[0][0].endswith("/widgets"))
+
+    def test_bamboohr_parses_list(self):
+        body = json.dumps({"result": [
+            {"id": 12, "jobOpeningName": "Director of Engineering", "location": {"city": "Austin", "state": "TX"},
+             "atsLocation": {"country": "United States"}, "isRemote": False},
+        ]})
+        self.use({"bamboohr:": ("200", body)})
+        out = cw.bamboohr("examplecorp")
+        self.assertEqual(out[0]["location"], "Austin, TX, United States")
+        self.assertEqual(out[0]["url"], "https://examplecorp.bamboohr.com/careers/12")
+
+    def test_rippling_merges_locations_per_job(self):
+        body = json.dumps([
+            {"uuid": "abc", "name": "Director of Engineering", "workLocation": {"label": "Austin, TX"}, "url": "https://ats.rippling.com/examplecorp/jobs/abc"},
+            {"uuid": "abc", "name": "Director of Engineering", "workLocation": {"label": "Remote (US)"}},
+            {"uuid": "def", "name": "Head of Platform", "workLocation": {"label": "Austin, TX"}},
+        ])
+        self.use({"rippling:": ("200", body)})
+        out = cw.rippling("examplecorp")
+        self.assertEqual(len(out), 2)
+        self.assertEqual(out[0]["location"], "Austin, TX | Remote (US)")
+        self.assertEqual(out[1]["url"], "https://ats.rippling.com/examplecorp/jobs/def")
+
+    def test_collect_multi_ats_skips_missing_and_disabled_keys(self):
+        fake = self.use({})
+        self.assertEqual(cw.collect_multi_ats({}), [])
+        self.assertEqual(cw.collect_multi_ats({"google": {"enabled": False}, "meta": False}), [])
+        self.assertEqual(fake.calls, [])
+
+    def test_collect_multi_ats_turns_errors_into_notes(self):
+        def boom(u):
+            raise ValueError("bad page")
+        self.use({"google:": boom})
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):
+            out = cw.collect_multi_ats({"google": {"queries": ["q"]}, "icims": []}, smoke=True)
+        self.assertEqual(out, [])
+        self.assertTrue(any("collector error ValueError" in n for n in cw.NOTES))

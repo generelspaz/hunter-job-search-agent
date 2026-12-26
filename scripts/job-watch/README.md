@@ -5,7 +5,7 @@ Two standard-library Python 3 scripts that implement the discovery step of the [
 ```mermaid
 flowchart LR
     Boards[boards.json<br/>board lists, queries,<br/>aliases] --> Collect[collect_watch.py]
-    ATS[Public job boards<br/>Greenhouse, Ashby, Lever, Workday,<br/>SmartRecruiters, Eightfold, Workable,<br/>Oracle, Amazon Jobs, Built In] --> Collect
+    ATS[Public job boards<br/>Greenhouse, Ashby, Lever, Workday,<br/>SmartRecruiters, Eightfold, Workable,<br/>Oracle, Amazon Jobs, Built In, Google,<br/>Apple, Netflix, Meta, iCIMS, SuccessFactors,<br/>Phenom, BambooHR, Rippling] --> Collect
     Collect --> All[(RUN_DIR/all.json<br/>RUN_DIR/stat.json<br/>RUN_DIR/collect_summary.json)]
     All --> Filter[filter_watch.py<br/>title tiers, location,<br/>date cutoff, dedupe]
     Seen[(Seen list or tracker CSV<br/>optional, read-only)] -.-> Filter
@@ -18,8 +18,8 @@ flowchart LR
 
 | File | Purpose |
 | --- | --- |
-| `boards.json` | Board slugs for each applicant tracking system, Workday and Eightfold search queries, Built In pages, Amazon Jobs location queries, slug-to-company aliases for dedupe, and a record of Greenhouse boards that moved or were dropped. |
-| `collect_watch.py` | Fetches Greenhouse, Ashby, Lever, Workday, Amazon Jobs, SmartRecruiters, Eightfold, Workable, Oracle Recruiting, and Built In. Writes `all.json`, `stat.json`, and `collect_summary.json` to the output directory. |
+| `boards.json` | Board slugs for each applicant tracking system, Workday, Eightfold, and big-tech search queries, Built In pages, Amazon Jobs location queries, career-site hosts for SuccessFactors, Phenom, and iCIMS, BambooHR and Rippling slugs, slug-to-company aliases for dedupe, and a record of Greenhouse boards that moved or were dropped. |
+| `collect_watch.py` | Fetches Greenhouse, Ashby, Lever, Workday, Amazon Jobs, SmartRecruiters, Eightfold, Workable, Oracle Recruiting, Built In, Google Careers, Apple Jobs, Netflix, Meta Careers, iCIMS, SAP SuccessFactors, Phenom, BambooHR, and Rippling. Writes `all.json`, `stat.json`, and `collect_summary.json` to the output directory. |
 | `filter_watch.py` | Reads `all.json`, keeps leadership, distinguished, and principal strategy or platform titles, applies the location and date filters, skips postings already in a seen list, removes aggregator duplicates, and writes `cand.json`. |
 
 ## Run
@@ -69,6 +69,57 @@ The filter assigns each kept posting one of three tiers and sorts leadership fir
 | `principal-strategy` | Principal titles that also mention architecture, strategy, AI, agentic systems, platform, developer experience or productivity, transformation, or enablement. |
 
 Forward-deployed, deployment strategist, intern, solutions, sales, and support engineer titles are dropped.
+
+## Multi-ATS and big-tech collectors
+
+`collect_watch.py` also reads optional keys in `boards.json` for nine more platforms: Google Careers, Apple Jobs, Netflix, Meta Careers, iCIMS, SAP SuccessFactors, Phenom, BambooHR, and Rippling. Together with the ten existing sources, the collector covers 19 platforms. A missing key is skipped, so older configs keep working. Every collector is driven by config and works for any industry: add the company slugs or career-site hosts for the industries you watch, such as healthcare, finance, retail, manufacturing, biotech, or tech. Each record uses the same normalized schema as the existing sources (`src`, `company`, `id`, `title`, `location`, `url`, `posted`, `desc`, plus `company_key`). With `--smoke`, each new source runs only its first query and first page, and only the first iCIMS, SuccessFactors, and Phenom entry is used.
+
+| `boards.json` key | Platform | Endpoint used | Entry format |
+| --- | --- | --- | --- |
+| `google` | Google Careers | `google.com/about/careers/applications/jobs/results/?q=...&sort_by=date&page=N` (job data embedded in the page) | object: `enabled`, `queries`, `pages`, optional `location` |
+| `apple` | Apple Jobs | `jobs.apple.com/en-us/search?search=...&sort=newest&page=N` (hydration JSON) | object: `enabled`, `queries`, `pages`, optional `locale`, `location` |
+| `netflix` | Netflix (Eightfold-hosted) | `explore.jobs.netflix.net/api/apply/v2/jobs?domain=netflix.com&query=...&start=N` (JSON) | object: `enabled`, `queries`, `pages` |
+| `meta` | Meta Careers | public GraphQL endpoint used by the job search page (`/api/graphql/`), after loading `/jobsearch/` to get the page's public session token | object: `enabled`, `queries`, optional `doc_id` |
+| `icims` | iCIMS career portals | `https://<host>/jobs/search?ss=1&in_iframe=1&pr=N` (HTML) | list of `{"company": ..., "host": "careers-<slug>.icims.com"}` or host strings |
+| `successfactors` | SAP SuccessFactors career sites (RMK) | `https://<host>/search/?q=...&sortColumn=referencedate&sortDirection=desc&startrow=N` (HTML, table and tile layouts) | list of `{"company": ..., "host": ...}`; queries from `successfactors_queries` or per-entry `queries` |
+| `phenom` | Phenom People career sites | `POST https://<host>/widgets` with `{"ddoKey": "refineSearch", "jobs": true, ...}` (JSON) | list of `{"company": ..., "host": ..., "locale": "us/en"}`; queries from `phenom_queries` or per-entry `queries` |
+| `bamboohr` | BambooHR | `https://<slug>.bamboohr.com/careers/list` (JSON) | list of slugs |
+| `rippling` | Rippling ATS | `https://api.rippling.com/platform/api/ats/v1/board/<slug>/jobs` (JSON, one row per location, merged per job) | list of slugs |
+
+The shipped config includes generic example tenants: SuccessFactors sites for EY, ZF, and Scania (table and tile layouts), Phenom sites for CVS Health and UPS, BambooHR boards `vendasta` and `401auto`, and Rippling's own board. Google, Apple, Netflix, and Meta use generic engineering leadership queries with no location filter. The `icims` list ships empty because no iCIMS host could be reached during checks (see Known limits below); add your own hosts when you need them.
+
+### Configuring your own companies
+
+1. Find the company's careers page and look at the URL of its job listings:
+   - `careers-<slug>.icims.com` or another `<something>.icims.com` host means iCIMS. Add the host.
+   - A `/search/?q=` results page with `/job/<City>-<Title>/<id>/` links is usually SuccessFactors RMK. Add the host.
+   - A `/us/en/search-results` or `/global/en/search-results` page is usually Phenom. Add the host and that locale path.
+   - `<slug>.bamboohr.com/careers` means BambooHR. Add the slug.
+   - `ats.rippling.com/<slug>/jobs` means Rippling. Add the slug.
+2. Add the entry to the matching list in `boards.json` and run a smoke check:
+
+   ```bash
+   python3 scripts/job-watch/collect_watch.py --smoke --out runs/check
+   ```
+
+   Then check `collect_summary.json` for `notes` and non-200 statuses.
+3. Queries are plain keyword searches. To pull the newest postings across all functions, which suits non-engineering roles in other industries, use a query list containing one empty string (`[""]`). The filter step then decides which titles matter.
+4. `aliases` maps a board slug or company name to the name used for cross-source dedupe, for companies that appear on more than one platform.
+
+### Pacing and failure handling
+
+The new collectors wait 0.8 to 1.6 seconds plus jitter between requests and retry HTTP 429, 5xx, and connection failures up to 2 times with backoff. A blocked, failed, or changed source is recorded in `notes` in `collect_summary.json` and skipped, and the rest of the run continues. Each collector is also wrapped so an unexpected parse error becomes a note instead of a crash.
+
+The Google, Apple, Netflix, Meta, SuccessFactors, Phenom, BambooHR, and Rippling collectors were checked against live public pages when they were added. The example tenants above were part of that check.
+
+Known limits:
+
+- **iCIMS:** every `*.icims.com` host tried during checks failed the TLS handshake (connection closed, HTTP 000), including hosts that resolve in DNS. The collector detects this, records a note with a fallback (a web search for `site:<host> <title>`, or the company's careers page), and continues. Its HTML parsing has not been verified against a live iCIMS page.
+- **Meta:** plain requests without browser navigation headers receive HTTP 400. The collector sends those headers, keeps the anonymous session cookie from the public search page, and calls the same public GraphQL query the page uses. If Meta blocks the request or changes the query id, it records a note with a browser or web search fallback. Meta results carry no posting date.
+- **SuccessFactors keyword search is loose:** multi-word queries match broadly, so rely on the filter step for title screening. Table-layout sites do not show a posting date in results; tile-layout sites do.
+- **BambooHR and Rippling** list endpoints do not include a posting date, so `posted` is null and the filter shows `?`.
+- **Phenom** caps search at 10,000 results per query; keyword queries keep result sets far below that.
+- **Apple** search matches broadly, so the newest results can include unrelated titles. The filter step screens them.
 
 ## Sources that block plain HTTP requests
 

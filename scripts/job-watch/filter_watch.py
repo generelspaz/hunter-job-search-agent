@@ -104,7 +104,8 @@ def main(argv=None):
             except Exception: pass
         return None
 
-    EMPLOYER = {'greenhouse', 'ashby', 'lever', 'workday', 'smartrecruiters', 'eightfold', 'workable', 'oracle', 'amazon'}
+    EMPLOYER = {'greenhouse', 'ashby', 'lever', 'workday', 'smartrecruiters', 'eightfold', 'workable', 'oracle', 'amazon',
+                'google', 'apple', 'netflix', 'meta', 'icims', 'successfactors', 'phenom', 'bamboohr', 'rippling'}
     norm = lambda s: re.sub(r'[^a-z0-9]+', ' ', (s or '').lower()).strip()
     uniq, keys = [], set()
     for x in rows:
