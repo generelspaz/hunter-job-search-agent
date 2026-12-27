@@ -18,7 +18,7 @@ Hunter covers the job search from finding roles to following up after a decision
 | Company research | When the first human recruiter or HR contact starts at a company, writes a short company brief with sourced facts, including a section on the benefits and policies the owner prioritizes. See [`skills/company-background-brief`](skills/company-background-brief/SKILL.md). | Reads and corrects. |
 | Interview prep | Builds a tiered prep package: a long backup document, a middle guide of about 8 to 10 pages, a short cheat sheet of 3 to 4 pages, one-page sheets per interview scenario, and a coding sheet when a screen may include coding. See [`skills/interview-prep-pack`](skills/interview-prep-pack/SKILL.md). | Chooses which version to use. |
 | Post-rejection follow-up | After a rejection that follows a human screen or interview, drafts a polite request for candid feedback and logs any feedback received. See [`skills/post-rejection-feedback`](skills/post-rejection-feedback/SKILL.md). | Reviews and sends, or declines. Nothing is sent automatically. |
-| Weekly retrospective | Summarizes applications, responses, rejections, and patterns, and proposes changes for the next week. See [`routines/weekly-retrospective.md`](routines/weekly-retrospective.md). | Decides which changes to adopt. |
+| Weekly retrospective | Summarizes applications, responses, rejections, and patterns, and proposes changes for the next week. It also records a weekly GitHub traffic snapshot (views, unique visitors, clones, and top referrers) for the owner's public portfolio repositories in a local CSV, so the history outlasts GitHub's 14-day window. See [`routines/weekly-retrospective.md`](routines/weekly-retrospective.md). | Decides which changes to adopt. |
 
 ## Architecture
 

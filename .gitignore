@@ -33,3 +33,4 @@ stat.json
 collect_summary.json
 seen-jobs*.csv
 application-tracker*.csv
+github-traffic-history*.csv
