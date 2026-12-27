@@ -17,6 +17,8 @@ Walk through these steps one at a time, waiting for each answer:
    - When they share background updates, confirm the facts and scope with them, then apply the changes to the master resume in one rebuild and check the rendered pages before saving. Record how they led (for example, through influence or as a direct manager) exactly as they describe it.
    - List open-source projects with the full `github.com/<user>/<repo>` path as visible text so printed copies show the link.
    - Explain that every tailored resume, regardless of ATS platform, gets an exact-keyword check against the job description, and that the posting's exact terminology replaces their own phrasing only where it accurately describes their real experience. Tailored resumes are clean single-column PDFs under 2.5 MB.
+   - Keep the master resume and every other editable document as Markdown (`.md`) or a native Google Doc, and export PDF for final ATS submission. Never generate, keep, or upload `.docx` files, because `.docx` burns significantly more tokens (XML/binary extraction overhead) than plain Markdown or native Google Docs.
+   - Whenever the master resume is updated and rebuilt locally, automatically sync the rebuilt PDF to the `Job Search` folder in their cloud drive (for example Google Drive) without asking.
 
 2. **Target Search Criteria:**
    - Target titles and levels, including whether to focus on leadership and architecture roles and skip pure hands-on individual contributor postings, full-time vs. contract, locations or remote preferences, minimum base salary, and industries or companies they want to prioritize or skip.

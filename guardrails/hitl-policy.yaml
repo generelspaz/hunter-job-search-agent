@@ -27,6 +27,9 @@ autonomous:
     action: Draft tailored resumes, cover letters, prep packs, and retrospectives.
   - id: save_own_drive
     action: Save generated documents to the owner's job-search drive folders.
+  - id: sync_master_resume_pdf
+    action: Sync the rebuilt master resume PDF to the owner's Job Search folder in the cloud drive.
+    notes: Runs automatically whenever the master resume is updated and rebuilt locally, without asking.
   - id: update_tracker
     action: Update the master tracker and interaction logs using the owner's status rules.
     notes: Idle until a real person responds; Active after a human recruiter or hiring team responds.
@@ -67,6 +70,12 @@ approval_required:
       added to the public repository and pushed immediately. An approved update still goes
       through the dedicated publisher workflow, automated PII and secret checks, and unit tests
       before it is pushed to main.
+  - id: same_turn_publication_check
+    action: Classify every new or edited standing behavior rule, skill, or workflow before the turn ends, and ask about publishing it in that same turn.
+    notes: Every turn that adds or edits a standing behavior rule, skill, or workflow must classify it
+      as private or public-eligible before the turn ends. Unless the item is explicitly marked private,
+      immediately ask in that same turn whether to publish a scrubbed, generic version to the public
+      repository, or stage it directly for public release, so rule updates never silently stay local-only.
   - id: delete_or_share
     action: Delete files or share documents outside the owner's accounts.
 
