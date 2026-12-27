@@ -1,0 +1,99 @@
+# Startup Memory Schema
+
+This document lists what the job-search agent collects during onboarding and keeps current over time. It is a checklist for setup and for later reviews, not a place to store real values. Every value below is a placeholder. The owner's real answers live in one of three storage tiers, and none of those stores is part of this repository.
+
+## Storage tiers
+
+| Tier | What belongs there | Where it lives |
+| --- | --- | --- |
+| `Vault-only` | Identity and contact details, account credentials, and anything that could identify or reach the owner directly. | The platform credential vault. Read only when a form or message needs it, and never printed in chat, logs, or documents. |
+| `Durable Memory` | Lasting preferences, criteria, and rules the agent applies on every run, such as target roles, pay floor, voice, and approval defaults. | The agent's private memory, loaded at run time. |
+| `Private Config` | Account-specific identifiers and lists, such as tracker sheet IDs, inbox names, seen lists, priority company lists, and local file paths. | The owner's private configuration or cloud drive, outside any shared repository. |
+
+**Rule:** `Vault-only` and `Private Config` values are never committed to Git. `Durable Memory` values are also private by default. Only generic rules and placeholders, like the ones in this file, may appear in a shared repository, and only after the publication checks in section 5.
+
+## 1. Identity and contact (`Vault-only`, never committed to Git)
+
+| Field | Placeholder example |
+| --- | --- |
+| Legal name | `<YOUR_LEGAL_NAME>` |
+| Preferred name for applications and documents | `<YOUR_PREFERRED_NAME>` |
+| Professional email (recommended for applications) | `<YOUR_PROFESSIONAL_EMAIL>` |
+| Personal email | `<YOUR_PERSONAL_EMAIL>` |
+| Phone | `<YOUR_PHONE>` |
+| City and mailing address | `<YOUR_CITY>`, `<YOUR_ADDRESS>` |
+| LinkedIn URL | `<YOUR_LINKEDIN_URL>` |
+| Public portfolio or GitHub URL (optional) | `<YOUR_PORTFOLIO_URL>` |
+| Work authorization and sponsorship status | `<YOUR_WORK_AUTHORIZATION>`, `<YOUR_SPONSORSHIP_NEED>` |
+
+## 2. Target roles and compensation guardrails (`Durable Memory`)
+
+| Field | Placeholder example |
+| --- | --- |
+| Target titles and levels | `<YOUR_TARGET_TITLES>` |
+| Target industries | `<YOUR_TARGET_INDUSTRIES>` |
+| Excluded role types | `<YOUR_EXCLUDED_ROLE_TYPES>` (for example, pure hands-on individual contributor roles) |
+| Remote, hybrid, or onsite constraints | `<YOUR_WORK_ARRANGEMENT>`, `<YOUR_TARGET_LOCATIONS>` |
+| Base salary floor | `<YOUR_BASE_FLOOR>` |
+| Cash versus equity preference | `<YOUR_CASH_EQUITY_PREFERENCE>`, including how to weigh liquid public equity against illiquid private or private-equity grants |
+| Employment type | `<YOUR_EMPLOYMENT_TYPES>` (for example, full-time, contract, or contract-to-hire) |
+
+## 3. Career narrative and positioning (`Durable Memory`)
+
+| Field | Placeholder example |
+| --- | --- |
+| Verified employer dates | `<YOUR_EMPLOYER_DATES>`, confirmed with the owner before use |
+| Scope and metrics | `<YOUR_SCOPE_AND_METRICS>`, only facts the owner has confirmed |
+| Leadership model | `<YOUR_LEADERSHIP_MODEL>`: formal direct reports, leadership through influence, or both. Never describe one as the other. |
+| Key differentiators | `<YOUR_DIFFERENTIATORS>` |
+| Employer IP and confidentiality boundaries | `<YOUR_CONFIDENTIALITY_BOUNDARIES>`: internal systems, metrics, and client names that must stay out of resumes and public material |
+| Education and certifications | `<YOUR_EDUCATION>`, `<YOUR_CERTIFICATIONS>` |
+
+## 4. Resume and application defaults (`Durable Memory`)
+
+| Field | Default or placeholder |
+| --- | --- |
+| Master Resume location | `<YOUR_MASTER_RESUME_LOCATION>`. Kept as Markdown (`.md`) or a native Google Doc, with PDF for final ATS submission. No `.docx` files, because `.docx` burns significantly more tokens (XML/binary extraction overhead) than plain Markdown or native Google Docs. |
+| Master Resume PDF sync | On. Whenever the Master Resume is updated and rebuilt locally, the rebuilt PDF is synced to the `Job Search` folder in the owner's cloud drive without asking. |
+| Cover letter default | Draft and attach a tailored cover letter whenever a form has an optional or required cover letter field. |
+| Exact-keyword tailoring | On for every tailored resume, regardless of ATS platform. The posting's exact terminology replaces the owner's phrasing only where it accurately describes real experience. |
+| Visible portfolio URLs | On for private resumes. Open-source project entries show the full `github.com/<user>/<repo>` path as visible text so printed copies show the link. |
+| Voluntary self-identification | `<YOUR_SELF_ID_PREFERENCES>`, or decline to answer. Use only answers the owner confirms. |
+| Submission confirmation | Required. Every application pauses on a review summary and is submitted only after the owner's explicit confirmation. |
+
+## 5. Public versus private identity separation (`Durable Memory`)
+
+| Field | Default or placeholder |
+| --- | --- |
+| Public handles and portfolios | `<YOUR_PUBLIC_HANDLES>`. Keep public handles, portfolio repositories, and their git metadata separate from the owner's real name when the owner wants that separation. |
+| Real-name public profiles | `<YOUR_REAL_NAME_PROFILE_PREFERENCE>`: whether real-name profiles, such as a professional network profile, are used publicly. |
+| Rule classification | Every operating rule, skill, or workflow is classified as `private` or `public-eligible`. The default is `private`. |
+| Mandatory same-turn publication check | Every turn that adds or edits a standing behavior rule, skill, or workflow classifies it before the turn ends. Unless it is marked `private`, the agent asks in that same turn whether to publish a scrubbed, generic version to the public repository, or stages it directly for public release. |
+
+## 6. Watch, pipeline, and retro settings (`Durable Memory` / `Private Config`)
+
+| Field | Tier | Default or placeholder |
+| --- | --- | --- |
+| Target ATS boards and job boards | `Private Config` | `<YOUR_TARGET_BOARDS>` |
+| Priority companies and warm contacts | `Private Config` | `<YOUR_PRIORITY_COMPANIES>`, `<YOUR_WARM_CONTACTS>` |
+| Excluded companies | `Private Config` | `<YOUR_EXCLUSIONS>` |
+| Master tracker and seen list locations | `Private Config` | `<YOUR_TRACKER_SHEET_ID>`, `<YOUR_SEEN_LIST_LOCATION>` |
+| Posting freshness window | `Durable Memory` | Prioritize net-new postings from the last 24 to 72 hours. Drop postings older than 14 days unless the fit is a standout or there is a warm recruiter contact. |
+| Tracker status rules | `Durable Memory` | A submitted application stays `Idle` until a real person responds, then becomes `Active`. |
+| Weekly retrospective | `Durable Memory` | Weekly summary of applications, responses, rejections, and patterns, with proposed changes for the owner to decide on. |
+| Public portfolio traffic tracking (optional) | `Private Config` | `<YOUR_PUBLIC_PORTFOLIO_REPOS>`. When enabled, the weekly retrospective records views, unique visitors, clones, and top referrers in a local CSV. |
+
+## 7. Communication and timezone preferences (`Durable Memory`)
+
+| Field | Placeholder example |
+| --- | --- |
+| Tone | `<YOUR_TONE>` (for example, plain and direct) |
+| Brevity | `<YOUR_BREVITY_PREFERENCE>` (for example, short updates during long tasks) |
+| Formatting | `<YOUR_FORMATTING_PREFERENCES>` (for example, tables for lists, no em dashes) |
+| Time zone | `<YOUR_TIME_ZONE>`. Report times in this zone with a short zone label. |
+
+## Keeping the schema current
+
+- When the owner changes a preference, update the matching field in its storage tier and confirm the change with the owner.
+- When a new field is needed, add it here with its storage tier before relying on it.
+- Before sharing any copy of this repository, check that it still contains placeholders only.

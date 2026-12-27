@@ -10,7 +10,7 @@ Hunter covers the job search from finding roles to following up after a decision
 
 | Stage | What the agent does | Where the human decides |
 | --- | --- | --- |
-| Onboarding | Interviews the owner, builds an updatable master resume, creates the Drive folder tree and tracker sheet, records target roles, pay floor, voice, and standard application answers. See [`skills/job-hunter-getting-started`](skills/job-hunter-getting-started/SKILL.md). | Approves search criteria, safety defaults, and which accounts to connect. |
+| Onboarding | Interviews the owner, builds an updatable master resume, creates the Drive folder tree and tracker sheet, records target roles, pay floor, voice, and standard application answers. See [`skills/job-hunter-getting-started`](skills/job-hunter-getting-started/SKILL.md) and the startup field checklist in [`agent/memory-schema.md`](agent/memory-schema.md). | Approves search criteria, safety defaults, and which accounts to connect. |
 | Job discovery | Focuses on high-fit leadership and architecture roles and skips pure hands-on individual contributor postings unless the owner asks to apply. Runs a scheduled watch across employer applicant tracking systems and career sites (Greenhouse, Ashby, Lever, Workday, SmartRecruiters, Eightfold, Workable, Oracle Recruiting, Amazon Jobs, Built In, Google Careers, Apple Jobs, Netflix, Meta Careers, iCIMS, SAP SuccessFactors, Phenom, BambooHR, and Rippling), job boards, and web search. Deduplicates against the tracker and a seen list, verifies each posting is live on the employer site, and checks the posted base pay against the owner's floor. Prioritizes net-new postings from the last 24 to 72 hours, drops cold postings older than 14 days unless the fit is a standout or there is a warm recruiter contact, and lists matches newest first with their posted dates. | Picks which roles to pursue. |
 | Tailored materials | Writes a resume tailored to each role from the master resume. When the form has an optional or required cover letter field, it drafts and attaches a tailored cover letter by default. On every tailored resume pass, regardless of ATS platform, it runs an exact-keyword check against the job description and replaces the candidate's own phrasing with the posting's exact terminology wherever that wording accurately describes real experience. Resume project entries show the full `github.com/<user>/<repo>` path as visible text so printed copies work. | Reviews materials before submission. |
 | Applications | Fills employer application forms from the master resume and saved answers, and uses the vault for portal sign-ins. Prepares a review summary of each application. | Confirms the review summary before Submit is clicked, and approves every legal, arbitration, privacy, or background-check attestation. |
@@ -243,7 +243,7 @@ python3 scripts/confidence_gate.py .
 ```text
 Confidence scoring gate
   path: .
-  scanned: 25 text files, 0 denylist term(s), git history not checked
+  scanned: 26 text files, 0 denylist term(s), git history not checked
   base ref: none
 
   severity    deduction  category                            location                                  reason
@@ -291,7 +291,8 @@ The private denylist (the owner's name, family members, employers, handles, and 
 ├── .gitignore
 ├── agent/
 │   ├── profile.json            # Agent name and description
-│   └── operating-rules.md      # Generalized operating and preference rules
+│   ├── operating-rules.md      # Generalized operating and preference rules
+│   └── memory-schema.md        # Startup fields and storage tiers (placeholders only)
 ├── skills/
 │   ├── job-hunter-getting-started/SKILL.md
 │   ├── company-background-brief/SKILL.md

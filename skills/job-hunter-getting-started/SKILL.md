@@ -44,6 +44,7 @@ Walk through these steps one at a time, waiting for each answer:
    - Explain that a tailored cover letter is drafted and attached by default whenever a form has an optional or required cover letter field, and is included in that review.
 
 Then finish setup:
+- Use [`agent/memory-schema.md`](../../agent/memory-schema.md) as the structured checklist of startup fields and storage tiers (`Vault-only`, `Durable Memory`, `Private Config`).
 - Save lasting preferences as memories, and store personal contact details (address, phone, emails) in the credential vault, not in skills or templates.
 - Enable the **Daily job watch** and **Weekly job-hunt retro** routines tailored to their criteria, and offer to set a 3-week follow-up check once their first batch of applications goes out. The daily watch prioritizes net-new postings from the last 24 to 72 hours, drops cold postings older than 14 days unless the fit is a standout or there is a warm recruiter contact, and lists matches newest first with posted dates.
 - Run an initial search across employer boards and send up to 5 strong matches to pick from.
