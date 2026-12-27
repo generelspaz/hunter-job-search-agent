@@ -99,3 +99,53 @@ publishing_flow:
   - Classify each new or changed operating rule, skill, or procedure as private or public-eligible. Private is the default.
   - Ask the owner whether a scrubbed, generic version of the change should be added to the public repository and pushed immediately.
   - Send any approved public update through the publisher workflow, PII and secret checks, and unit tests before pushing to main.
+
+confidence_gate:
+  # Deterministic pre-publish score computed by scripts/confidence_gate.py.
+  # score = 1.00 minus the itemized heuristic deductions, rounded to 2 decimals.
+  # Any hard-block finding forces the score to 0.00 and the decision to BLOCK.
+  thresholds:
+    pass_ready_min: 0.90
+    review_min: 0.60
+  decisions:
+    PASS_READY: Score at or above pass_ready_min and no hard block. Exit code 0.
+    REVIEW: Score at or above review_min and below pass_ready_min. Exit code 2.
+    BLOCK: Score below review_min, or any hard-block finding. Exit code 1.
+  hard_blocks:
+    - Every finding from scripts/check_pii.py, including secrets, tokens, personal emails,
+      phone numbers, local paths, and denylist terms.
+    - LICENSE copyright holder differs from --expected-author, or matches a denylist term
+      that is not an allowed public handle.
+    - Git author name, committer name, author email, committer email, or commit message on
+      any commit reachable from HEAD differs from --expected-author or matches a denylist
+      term that is not an allowed public handle (with --check-git-history).
+    - A denylist term equal to --expected-author or --allow-handle is treated as the
+      repository's public handle and is not a finding.
+  deductions:
+    ambiguous_geographic_reference:
+      weight: 0.05
+      cap: 0.20
+      description: US state or city name, or a comma followed by a state abbreviation,
+        outside fenced examples, tests, and the configurable job watch files.
+    unallowlisted_file_extension:
+      weight: 0.05
+      cap: 0.15
+      description: File whose extension is outside the text, code, and config allowlist.
+    missing_tests_for_changed_code:
+      weight: 0.10
+      cap: 0.10
+      description: With --base-ref, Python files under scripts/ changed and no file under
+        tests/ changed.
+    suspicious_high_entropy_string:
+      weight: 0.10
+      cap: 0.30
+      description: Token of at least 32 characters mixing letters and digits with Shannon
+        entropy of at least 4.5 bits per character. Git SHAs and paths are skipped.
+    large_diff_surface:
+      weight: 0.10
+      cap: 0.10
+      description: With --base-ref, more than large_diff_lines changed lines.
+  parameters:
+    large_diff_lines: 400
+    entropy_min_length: 32
+    entropy_min_bits: 4.5

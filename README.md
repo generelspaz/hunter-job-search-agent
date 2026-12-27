@@ -183,6 +183,78 @@ python3 scripts/check_pii.py . --denylist /path/outside/repo/private-denylist.tx
 python3 -m unittest discover -s tests -v
 ```
 
+### Confidence scoring gate
+
+[`scripts/confidence_gate.py`](scripts/confidence_gate.py) turns the pre-publish checks into one deterministic score from 0.00 to 1.00 and one of three decisions. It uses only the Python standard library and calls [`scripts/check_pii.py`](scripts/check_pii.py) for the hard checks. The same input always gives the same score, and every point deducted is listed with its file, line, and reason.
+
+```mermaid
+flowchart LR
+    Files[Repository files] --> PII[check_pii.py findings]
+    Files --> Ident[LICENSE and git author checks]
+    Files --> Heur[Heuristic signals]
+    PII --> Hard{Any hard block?}
+    Ident --> Hard
+    Hard -- yes --> Block[BLOCK, score 0.00]
+    Hard -- no --> Score[1.00 minus itemized deductions]
+    Heur --> Score
+    Score --> Tiers{Score tier}
+    Tiers -- 0.90 or higher --> Pass[PASS_READY]
+    Tiers -- 0.60 to 0.89 --> Review[REVIEW]
+    Tiers -- below 0.60 --> Block
+```
+
+**Hard blocks** force the score to 0.00 and the decision to `BLOCK`:
+
+- every `check_pii.py` finding, including secrets, tokens, personal emails, phone numbers, local paths, and denylist terms
+- a `LICENSE` copyright holder that differs from `--expected-author`, or that matches a denylist term
+- with `--check-git-history`, an author name, committer name, author email, committer email, or commit message on any commit reachable from `HEAD` that differs from `--expected-author` or matches a denylist term
+
+The private denylist can list the repository's own public handle. Pass `--expected-author <handle>` or `--allow-handle <handle>` so that handle is accepted in `LICENSE` and in git metadata while every other denylist term still blocks.
+
+**Heuristic deductions** lower the score without blocking on their own:
+
+| Signal | Deduction | Cap | When it applies |
+| --- | --- | --- | --- |
+| Ambiguous geographic reference | 0.05 each | 0.20 | A US state or city name, or a comma followed by a state abbreviation, outside fenced examples, `tests/`, and the configurable `scripts/job-watch/` files. |
+| Unallowlisted file extension | 0.05 each | 0.15 | A file whose extension is outside the text, code, and config allowlist. |
+| Missing tests for changed code | 0.10 | 0.10 | With `--base-ref`, Python files under `scripts/` changed and no file under `tests/` changed. |
+| Suspicious high-entropy string | 0.10 each | 0.30 | A token of at least 32 characters that mixes letters and digits and has Shannon entropy of at least 4.5 bits per character. Git SHAs and paths are skipped. |
+| Large diff surface | 0.10 | 0.10 | With `--base-ref`, more than 400 changed lines, including untracked files. |
+
+**Decisions:**
+
+| Decision | Condition | Exit code | Next step |
+| --- | --- | --- | --- |
+| `PASS_READY` | Score at or above 0.90 and no hard block | 0 | Eligible for 1-tap owner publish approval. |
+| `REVIEW` | Score from 0.60 to 0.89 and no hard block | 2 | The owner reviews each flagged signal before approving. |
+| `BLOCK` | Score below 0.60, or any hard block | 1 | Cannot proceed. Fix the findings and rerun. |
+
+A usage or I/O error exits with 3. Thresholds, weights, and caps are read from the `confidence_gate` section of [`guardrails/hitl-policy.yaml`](guardrails/hitl-policy.yaml).
+
+Sample run on this repository:
+
+```bash
+python3 scripts/confidence_gate.py .
+```
+
+```text
+Confidence scoring gate
+  path: .
+  scanned: 22 text files, 0 denylist term(s), git history not checked
+  base ref: none
+
+  severity    deduction  category                            location                                  reason
+  (no signals)
+
+  hard blocks: 0    heuristic deductions: 0.00
+  confidence score: 1.00
+  thresholds: PASS_READY >= 0.90, REVIEW >= 0.60, BLOCK < 0.60 or any hard block
+  decision: PASS_READY
+  next step: eligible for 1-tap owner publish approval
+```
+
+Add `--json` for a machine-readable result with `decision`, `confidence_score`, `threshold`, `thresholds`, and an itemized `signals` list. Each signal has `category`, `severity`, `deduction`, `location`, and `reason`. Add `--base-ref origin/main` to include the changed-code and diff-size checks, and `--denylist`, `--expected-author`, and `--check-git-history` before publishing.
+
 ## Job watch runner
 
 [`scripts/job-watch`](scripts/job-watch/README.md) contains the runnable discovery step behind the daily job watch routine: `collect_watch.py` gathers postings from public employer boards across 19 platforms (Greenhouse, Ashby, Lever, Workday, SmartRecruiters, Eightfold, Workable, Oracle Recruiting, Amazon Jobs, Built In, Google Careers, Apple Jobs, Netflix, Meta Careers, iCIMS, SAP SuccessFactors, Phenom, BambooHR, and Rippling), and `filter_watch.py` narrows them to leadership and senior engineering titles, applies location and date filters, skips postings in a seen list, and removes duplicates. Target locations are passed on the command line, and seen lists are opened read-only. Each candidate carries a `posted_date`, which the routine uses to apply the freshness rules in [Why posting freshness and exact keywords matter](#why-posting-freshness-and-exact-keywords-matter).
@@ -221,9 +293,10 @@ The private denylist (the owner's name, family members, employers, handles, and 
 │   ├── daily-job-watch.md
 │   └── weekly-retrospective.md
 ├── guardrails/
-│   └── hitl-policy.yaml        # Autonomous, approval-required, and prohibited actions
+│   └── hitl-policy.yaml        # Autonomous, approval-required, and prohibited actions, plus confidence gate thresholds
 ├── scripts/
 │   ├── check_pii.py            # PII and secret scanner
+│   ├── confidence_gate.py      # Deterministic confidence scoring gate
 │   └── job-watch/              # Job watch runner: collector, filter, board config
 │       ├── README.md
 │       ├── boards.json
@@ -231,6 +304,7 @@ The private denylist (the owner's name, family members, employers, handles, and 
 │       └── filter_watch.py
 └── tests/
     ├── test_check_pii.py       # Unit tests for the scanner
+    ├── test_confidence_gate.py # Unit tests for the confidence scoring gate
     └── test_job_watch.py       # Offline unit tests for the job watch filter
 ```
 
