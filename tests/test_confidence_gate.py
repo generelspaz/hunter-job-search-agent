@@ -206,6 +206,18 @@ class HeuristicTests(GateCase):
         self.assertEqual(r["confidence_score"], 0.95)
         self.assertEqual(r["decision"], "PASS_READY")
 
+    def test_github_workflow_and_yaml_paths_are_allowlisted(self):
+        wf = self.repo / ".github" / "workflows"
+        wf.mkdir(parents=True)
+        (wf / "ci.yml").write_text("name: CI\non: [push]\n")
+        (self.repo / ".github" / "pull_request_template.md").write_text("## Checklist\n")
+        (self.repo / "config.yaml").write_text("key: value\n")
+        (self.repo / "CONTRIBUTING.md").write_text("# Contributing\n")
+        r = self.evaluate()
+        self.assertNotIn("unallowlisted_file_extension", self.categories(r))
+        self.assertEqual(r["signals"], [])
+        self.assertEqual(r["decision"], "PASS_READY")
+
     def test_high_entropy_token_flagged_and_sha_skipped(self):
         token = "aB3dE6gH9jK2mN5pQ" + "8rS1tU4vW7xY0zC9d"
         sha = "0123456789abcdef" * 2 + "01234567"

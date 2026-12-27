@@ -240,7 +240,7 @@ python3 scripts/confidence_gate.py .
 ```text
 Confidence scoring gate
   path: .
-  scanned: 22 text files, 0 denylist term(s), git history not checked
+  scanned: 25 text files, 0 denylist term(s), git history not checked
   base ref: none
 
   severity    deduction  category                            location                                  reason
@@ -279,6 +279,11 @@ The private denylist (the owner's name, family members, employers, handles, and 
 ```
 .
 ├── README.md
+├── CONTRIBUTING.md
+├── .github/
+│   ├── pull_request_template.md
+│   └── workflows/
+│       └── ci.yml          # Unit tests and confidence gate on pull requests and pushes to main
 ├── LICENSE
 ├── .gitignore
 ├── agent/
