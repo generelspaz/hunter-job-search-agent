@@ -277,11 +277,38 @@ The private denylist (the owner's name, family members, employers, handles, and 
 4. Push to a **private** repository.
 5. The owner reviews the private repository and approves before it is made public.
 
+## Framework versioning and updates
+
+The framework follows [Semantic Versioning](https://semver.org/). The current version is in [`VERSION`](VERSION), and every release is described in [`CHANGELOG.md`](CHANGELOG.md):
+
+- **Major** (`X.0.0`): a change that is not backward compatible.
+- **Minor** (`x.Y.0`): new starter memories, guardrails, skills, routines, or scripts, added in a backward-compatible way.
+- **Patch** (`x.y.Z`): fixes and wording corrections that do not change behavior.
+
+[`scripts/check_framework_update.py`](scripts/check_framework_update.py) compares your `VERSION` with upstream `generelspaz/hunter-job-search-agent` and reports `up-to-date`, `ahead`, `patch`, `minor`, or `major`. It exits `0` when your copy is current, `10` when an update is available, and `2` on error. When an update is available, it prints the changelog entries you have not applied yet.
+
+```bash
+python3 scripts/check_framework_update.py
+python3 scripts/check_framework_update.py --json
+python3 scripts/check_framework_update.py --upstream-dir /path/to/upstream/copy
+```
+
+When a new release is available, [`UPGRADING.md`](UPGRADING.md) guides you through it. Hunter explains each new starter memory, guardrail, skill, routine, or script, and applies only what you approve. An upgrade never overwrites your master resume, tracker, seen list, saved answers, preferences, or private configuration.
+
+The template includes an out-of-the-box weekly update routine, [`routines/weekly-framework-update-check.md`](routines/weekly-framework-update-check.md), scheduled for Mondays at 9:00 AM (cron `0 9 * * 1`). It stays quiet when your copy is up to date and offers the guided upgrade when a new release is found.
+
+### Self-documenting code
+
+Prefer clear, self-documenting code over inline comments because comments burn tokens without adding value. Whenever a comment seems necessary, review what is unclear in the codebase and refactor it with tests so the code speaks for itself. See [`agent/operating-rules.md`](agent/operating-rules.md).
+
 ## Repository layout
 
 ```
 .
 ├── README.md
+├── VERSION                     # Current SemVer framework version
+├── CHANGELOG.md                # Release history and Major, Minor, Patch definitions
+├── UPGRADING.md                # Guided upgrade playbook
 ├── CONTRIBUTING.md
 ├── .github/
 │   ├── pull_request_template.md
@@ -300,12 +327,14 @@ The private denylist (the owner's name, family members, employers, handles, and 
 │   └── post-rejection-feedback/SKILL.md
 ├── routines/
 │   ├── daily-job-watch.md
-│   └── weekly-retrospective.md
+│   ├── weekly-retrospective.md
+│   └── weekly-framework-update-check.md
 ├── guardrails/
 │   └── hitl-policy.yaml        # Autonomous, approval-required, and prohibited actions, plus confidence gate thresholds
 ├── scripts/
 │   ├── check_pii.py            # PII and secret scanner
 │   ├── confidence_gate.py      # Deterministic confidence scoring gate
+│   ├── check_framework_update.py # Compares VERSION with the upstream release
 │   └── job-watch/              # Job watch runner: collector, filter, board config
 │       ├── README.md
 │       ├── boards.json
@@ -314,7 +343,8 @@ The private denylist (the owner's name, family members, employers, handles, and 
 └── tests/
     ├── test_check_pii.py       # Unit tests for the scanner
     ├── test_confidence_gate.py # Unit tests for the confidence scoring gate
-    └── test_job_watch.py       # Offline unit tests for the job watch filter
+    ├── test_job_watch.py       # Offline unit tests for the job watch filter
+    └── test_framework_update.py # Unit tests for the update check and versioning files
 ```
 
 ## Quickstart: adapting the template
@@ -322,7 +352,7 @@ The private denylist (the owner's name, family members, employers, handles, and 
 1. Copy this repository and replace the placeholders (`<YOUR_TARGET_LOCATIONS>`, `<YOUR_BASE_FLOOR>`, `<YOUR_TRACKER_SHEET_ID>`, and so on) with your own values in your private copy. Keep real IDs out of anything you plan to share.
 2. Run [`skills/job-hunter-getting-started`](skills/job-hunter-getting-started/SKILL.md) with your agent to build your master resume, drive folders, and tracker, and to set your safety defaults.
 3. Review [`guardrails/hitl-policy.yaml`](guardrails/hitl-policy.yaml) and [`agent/operating-rules.md`](agent/operating-rules.md). Tighten any rule you want; do not loosen the prohibited ones.
-4. Schedule the two routines in [`routines/`](routines/) at times that suit your time zone.
+4. Schedule the routines in [`routines/`](routines/) at times that suit your time zone. The weekly framework update check ships ready to schedule at `0 9 * * 1`.
 5. Before sharing your copy, create a private denylist outside the repo and run:
    ```bash
    python3 -m unittest discover -s tests -v

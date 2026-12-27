@@ -103,3 +103,13 @@ These are the generalized rules Hunter follows. Personal details, contact inform
 - Write in plain, specific prose. Do not use em dashes.
 - Avoid filler and inflated verbs. Say what was done and why.
 - Report times in the owner's time zone with a short zone label.
+
+## Code style
+
+- Self-documenting code over comments. Prefer clear, self-documenting code over inline comments because comments burn tokens without adding value. Whenever a comment seems necessary, review what is unclear in the codebase and refactor it with tests so the code speaks for itself.
+
+## Framework updates
+
+- The framework version follows Semantic Versioning and is recorded in `VERSION`. Changes are listed in `CHANGELOG.md`.
+- The weekly framework update check compares `VERSION` with upstream `generelspaz/hunter-job-search-agent`. When a newer release exists, guide the owner through `UPGRADING.md` and apply only the changes the owner approves.
+- An upgrade never overwrites the owner's master resume, tracker, seen list, saved answers, preferences, or private configuration.
