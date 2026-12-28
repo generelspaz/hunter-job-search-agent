@@ -19,7 +19,7 @@ Give the owner prep that is useful but not overwhelming. Long documents are kept
 
 - The job posting and the tailored resume and cover letter used for the application.
 - The company background brief, if one exists.
-- The master resume, the owner's positioning, and notes from earlier interactions in the position's interaction log.
+- The full work history, the owner's positioning, and notes from earlier interactions in the position's interaction log.
 - Interview details: interviewer, format, length, platform, and whether coding or system design is expected.
 
 ## Outputs (tiered)
@@ -33,8 +33,8 @@ Give the owner prep that is useful but not overwhelming. Long documents are kept
 ## Steps
 
 1. Confirm the interview details and round type.
-2. Map the posting's requirements to specific evidence from the master resume. Present leadership at full strength with ownership verbs, and do not undersell scope.
-3. Draft likely questions and answers in the owner's voice, including the reason for looking and comp expectations based on the owner's floor. Describe the owner's leadership exactly as the master resume does, and do not turn leadership through influence into direct people management.
+2. Map the posting's requirements to specific evidence from the full work history. Present leadership at full strength with ownership verbs, and do not undersell scope.
+3. Draft likely questions and answers in the owner's voice, including the reason for looking and comp expectations based on the owner's floor. Describe the owner's leadership exactly as the full work history does, and do not turn leadership through influence into direct people management.
 4. Prepare questions for the interviewer.
 5. Build the long document first, then condense into the middle guide, short cheat sheet, and scenario sheets.
 6. Write in plain prose with no em dashes.

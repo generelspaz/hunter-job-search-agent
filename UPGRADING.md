@@ -9,7 +9,7 @@ The weekly update routine in [`routines/weekly-framework-update-check.md`](routi
 | Kind | Examples | How an upgrade treats it |
 | --- | --- | --- |
 | Framework files | `VERSION`, `CHANGELOG.md`, `UPGRADING.md`, `agent/operating-rules.md`, `agent/memory-schema.md`, `guardrails/`, `skills/`, `routines/`, `scripts/`, `tests/` | Compared with upstream and updated with the owner's approval. |
-| Owner data | Master resume and tailored resumes, cover letters, the master tracker, the seen list, saved application answers, private memory, private configuration, credentials in the vault | Never overwritten, moved, or deleted by an upgrade. |
+| Owner data | Full Work History and tailored resumes, cover letters, the master tracker, the seen list, saved application answers, private memory, private configuration, credentials in the vault | Never overwritten, moved, or deleted by an upgrade. |
 | Owner preferences | Any framework default the owner has deliberately changed, such as target roles, pay floor, freshness window, tone, or schedule | Kept. If upstream changes the same rule, Hunter shows both versions and asks. |
 
 If a file is not listed above, treat it as owner data until the owner says otherwise.
@@ -69,7 +69,7 @@ Do not apply any change the owner has not approved.
 
 1. Back up the framework files that will change, for example by copying them to a folder outside the repository or by working on a Git branch.
 2. Apply only the approved changes to framework files.
-3. Leave owner data untouched: the master resume, tailored resumes, cover letters, tracker, seen list, saved answers, private memory values, private configuration, and vault contents.
+3. Leave owner data untouched: the full work history, tailored resumes, cover letters, tracker, seen list, saved answers, private memory values, private configuration, and vault contents.
 4. Update `VERSION` in the owner's copy to the upstream version only after the approved changes are applied. If the owner skipped some changes, record which ones were skipped in private memory so the next upgrade does not offer them again as if they were new.
 
 ## Step 6: Verify

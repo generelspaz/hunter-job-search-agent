@@ -53,8 +53,10 @@ This document lists what the job-search agent collects during onboarding and kee
 
 | Field | Default or placeholder |
 | --- | --- |
-| Master Resume location | `<YOUR_MASTER_RESUME_LOCATION>`. Kept as Markdown (`.md`) or a native Google Doc, with PDF for final ATS submission. No `.docx` files, because `.docx` burns significantly more tokens (XML/binary extraction overhead) than plain Markdown or native Google Docs. |
-| Master Resume PDF sync | On. Whenever the Master Resume is updated and rebuilt locally, the rebuilt PDF is synced to the `Job Search` folder in the owner's cloud drive without asking. |
+| Full Work History location | `<YOUR_FULL_WORK_HISTORY_LOCATION>`. Kept as Markdown (`.md`) or a native Google Doc, with PDF for final ATS submission. No `.docx` files, because `.docx` burns significantly more tokens (XML/binary extraction overhead) than plain Markdown or native Google Docs. |
+| Full Work History PDF sync | On. Whenever the Full Work History is updated and rebuilt locally, the rebuilt PDF is synced to the `Job Search` folder in the owner's cloud drive without asking. |
+| Full Work History scope | Uncapped, full-career canonical source of truth holding all verified roles, projects, and accomplishments. Kept as Markdown (`.md`) or a native Google Doc, with a rebuilt PDF auto-synced to the `Job Search` cloud drive folder, and zero `.docx`. |
+| Tailored resume length | Each tailored per-company resume pulls from the Full Work History down to a tight 2-page PDF for ATS submission. |
 | Cover letter default | Draft and attach a tailored cover letter whenever a form has an optional or required cover letter field. |
 | Exact-keyword tailoring | On for every tailored resume, regardless of ATS platform. The posting's exact terminology replaces the owner's phrasing only where it accurately describes real experience. |
 | Visible portfolio URLs | On for private resumes. Open-source project entries show the full `github.com/<user>/<repo>` path as visible text so printed copies show the link. |

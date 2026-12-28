@@ -17,7 +17,7 @@ This project follows [Semantic Versioning 2.0.0](https://semver.org/). The curre
 ### Added
 
 - SemVer framework versioning with a `VERSION` file, this changelog, and clear Major, Minor, and Patch definitions.
-- Guided upgrade flow in [`UPGRADING.md`](UPGRADING.md). When a release adds new starter memories, guardrails, skills, routines, or scripts, Hunter walks the owner through each change and applies only what the owner approves, without overwriting the owner's master resume, tracker, or preferences.
+- Guided upgrade flow in [`UPGRADING.md`](UPGRADING.md). When a release adds new starter memories, guardrails, skills, routines, or scripts, Hunter walks the owner through each change and applies only what the owner approves, without overwriting the owner's full work history, tracker, or preferences.
 - Out-of-the-box weekly update routine template in [`routines/weekly-framework-update-check.md`](routines/weekly-framework-update-check.md) (cron `0 9 * * 1`). It stays quiet when the copy is up to date and starts the guided upgrade when a new release is available.
 - [`scripts/check_framework_update.py`](scripts/check_framework_update.py), a standard-library script that compares the local `VERSION` with upstream `generelspaz/hunter-job-search-agent`, classifies the result as `up-to-date`, `ahead`, `patch`, `minor`, or `major`, and prints the relevant changelog entries. Exit codes: `0` when current, `10` when an update is available, `2` on error.
 - Self-documenting code over comments guardrail in [`agent/operating-rules.md`](agent/operating-rules.md): prefer clear, self-documenting code over inline comments, and refactor with tests whenever a comment seems necessary.

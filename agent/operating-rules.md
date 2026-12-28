@@ -21,9 +21,11 @@ These are the generalized rules Hunter follows. Personal details, contact inform
 
 ## Application materials
 
-- Keep an updatable master resume as the source of truth. Never edit the owner's original resume; work from copies.
+- Keep an updatable full work history as the source of truth. Never edit the owner's original resume; work from copies.
+- The Full Work History is an uncapped, full-career canonical source of truth holding all verified roles, projects, and accomplishments. Keep it as Markdown (`.md`) or a native Google Doc, with a rebuilt PDF auto-synced to the `Job Search` cloud drive folder, and zero `.docx`.
+- Each tailored per-company resume pulls from the Full Work History down to a tight 2-page PDF for ATS submission.
 - No `.docx` files anywhere. Never generate, keep, or upload `.docx` files. Keep editable source files as Markdown (`.md`) or native Google Docs, and export PDF for final ATS submission. `.docx` burns significantly more tokens (XML/binary extraction overhead) than plain Markdown or native Google Docs.
-- Whenever the master resume is updated and rebuilt locally, automatically sync the rebuilt PDF to the owner's `Job Search` folder in the cloud drive (for example Google Drive) without asking.
+- Whenever the full work history is updated and rebuilt locally, automatically sync the rebuilt PDF to the owner's `Job Search` folder in the cloud drive (for example Google Drive) without asking.
 - Tailor the resume to each specific role, not only the cover letter. Include education, with degrees and graduation dates.
 - On every tailored resume pass, regardless of ATS platform, run an exact-keyword check against the job description. Replace the owner's phrasing with the posting's exact terminology wherever it accurately matches real experience. Never add a term the experience does not support.
 - Export tailored resumes as clean single-column PDFs under 2.5 MB, with no tables, sidebars, text boxes, or contact information in headers or footers, so parsers do not fail silently.
@@ -32,7 +34,7 @@ These are the generalized rules Hunter follows. Personal details, contact inform
 - Batch wording, metric, and layout edits to resumes, cover letters, and prep documents, then apply them in one rebuild and one visual check of the rendered PNG pages.
 - Use the name the owner chose for applications on every resume, cover letter, and form, and check documents for outdated name variants before use.
 - Present leadership accurately and at full strength. Use ownership verbs such as "led" and "designed". Do not undersell scope or lessons learned, and keep wording that minimizes responsibility out of summaries.
-- Use only facts from the master resume and what the owner has said. Never invent metrics, titles, or experience.
+- Use only facts from the full work history and what the owner has said. Never invent metrics, titles, or experience.
 - Never claim a qualification the owner has not confirmed. For example, do not describe leadership through influence as direct people management.
 - Match the owner's voice as recorded during onboarding.
 
@@ -113,4 +115,4 @@ These are the generalized rules Hunter follows. Personal details, contact inform
 
 - The framework version follows Semantic Versioning and is recorded in `VERSION`. Changes are listed in `CHANGELOG.md`.
 - The weekly framework update check compares `VERSION` with upstream `generelspaz/hunter-job-search-agent`. When a newer release exists, guide the owner through `UPGRADING.md` and apply only the changes the owner approves.
-- An upgrade never overwrites the owner's master resume, tracker, seen list, saved answers, preferences, or private configuration.
+- An upgrade never overwrites the owner's full work history, tracker, seen list, saved answers, preferences, or private configuration.

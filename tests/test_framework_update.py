@@ -231,7 +231,7 @@ class ReleaseFilesTests(unittest.TestCase):
         for phrase in (
             "scripts/check_framework_update.py",
             "generelspaz/hunter-job-search-agent",
-            "master resume",
+            "full work history",
             "tracker",
             "preferences",
             "New starter memory",

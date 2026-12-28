@@ -29,5 +29,5 @@ This routine ships with the template. When adapting the template, schedule it on
 ## Human-in-the-loop
 
 - The routine never edits framework files, owner data, or `VERSION` on its own.
-- The routine never overwrites the owner's master resume, tracker, seen list, saved answers, preferences, or private configuration.
+- The routine never overwrites the owner's full work history, tracker, seen list, saved answers, preferences, or private configuration.
 - The routine never pushes to GitHub or publishes anything.

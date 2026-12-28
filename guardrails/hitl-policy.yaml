@@ -27,9 +27,9 @@ autonomous:
     action: Draft tailored resumes, cover letters, prep packs, and retrospectives.
   - id: save_own_drive
     action: Save generated documents to the owner's job-search drive folders.
-  - id: sync_master_resume_pdf
-    action: Sync the rebuilt master resume PDF to the owner's Job Search folder in the cloud drive.
-    notes: Runs automatically whenever the master resume is updated and rebuilt locally, without asking.
+  - id: sync_full_work_history_pdf
+    action: Sync the rebuilt full work history PDF to the owner's Job Search folder in the cloud drive.
+    notes: Runs automatically whenever the full work history is updated and rebuilt locally, without asking. The Full Work History is an uncapped, full-career canonical source of truth holding all verified roles, projects, and accomplishments, kept as Markdown or a native Google Doc with zero .docx. Each tailored per-company resume pulls from it down to a tight 2-page PDF for ATS submission.
   - id: update_tracker
     action: Update the master tracker and interaction logs using the owner's status rules.
     notes: Idle until a real person responds; Active after a human recruiter or hiring team responds.
