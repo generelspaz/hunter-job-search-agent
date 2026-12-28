@@ -243,7 +243,7 @@ python3 scripts/confidence_gate.py .
 ```text
 Confidence scoring gate
   path: .
-  scanned: 26 text files, 0 denylist term(s), git history not checked
+  scanned: 39 text files, 0 denylist term(s), git history not checked
   base ref: none
 
   severity    deduction  category                            location                                  reason
@@ -301,21 +301,49 @@ The template includes an out-of-the-box weekly update routine, [`routines/weekly
 
 Prefer clear, self-documenting code over inline comments because comments burn tokens without adding value. Whenever a comment seems necessary, review what is unclear in the codebase and refactor it with tests so the code speaks for itself. See [`agent/operating-rules.md`](agent/operating-rules.md).
 
+## Cross-platform and Meta Muse Code support
+
+Hunter is plain Markdown, JSON, YAML, and Python standard library, so it runs on any agent runtime. [`AGENTS.md`](AGENTS.md) is the canonical root instruction file and boot order. Meta Muse Code, Grok Bot, ChatGPT/Codex, and GitHub Copilot read it natively. Claude Code loads [`CLAUDE.md`](CLAUDE.md) and Gemini CLI loads [`GEMINI.md`](GEMINI.md), and both import `@AGENTS.md`. GitHub Copilot also reads [`.github/copilot-instructions.md`](.github/copilot-instructions.md), a thin pointer to `AGENTS.md`.
+
+Skills live once in [`skills/`](skills/). The relative symlinks `.agents/skills` and `.claude/skills` point to that folder, so runtimes that discover skills in their own directories find the same files. No adapter copies rules or memory, which keeps every platform on the same guardrails with zero vendor lock-in. See [`adapters/README.md`](adapters/README.md) for the platform table and [`adapters/muse-code.md`](adapters/muse-code.md) for Meta Muse Code setup.
+
+To boot Hunter in Meta Muse Code:
+
+```bash
+git clone https://github.com/generelspaz/hunter-job-search-agent.git
+cd hunter-job-search-agent
+```
+
+Then open the clone in Meta Muse Code and follow `AGENTS.md`.
+
 ## Repository layout
 
 ```
 .
 ├── README.md
+├── AGENTS.md                   # Canonical root instructions for every agent runtime
+├── CLAUDE.md                   # Claude Code pointer (imports @AGENTS.md)
+├── GEMINI.md                   # Gemini CLI pointer (imports @AGENTS.md)
 ├── VERSION                     # Current SemVer framework version
 ├── CHANGELOG.md                # Release history and Major, Minor, Patch definitions
 ├── UPGRADING.md                # Guided upgrade playbook
 ├── CONTRIBUTING.md
+├── .agents/
+│   └── skills -> ../skills     # Skill discovery link (git symlink)
+├── .claude/
+│   └── skills -> ../skills     # Skill discovery link (git symlink)
+├── .gemini/
+│   └── settings.json           # Gemini CLI context files
 ├── .github/
+│   ├── copilot-instructions.md # GitHub Copilot pointer to AGENTS.md
 │   ├── pull_request_template.md
 │   └── workflows/
 │       └── ci.yml          # Unit tests and confidence gate on pull requests and pushes to main
 ├── LICENSE
 ├── .gitignore
+├── adapters/
+│   ├── README.md               # Platform adapter table and discovery links
+│   └── muse-code.md            # Meta Muse Code setup guide
 ├── agent/
 │   ├── profile.json            # Agent name and description
 │   ├── operating-rules.md      # Generalized operating and preference rules
@@ -344,7 +372,8 @@ Prefer clear, self-documenting code over inline comments because comments burn t
     ├── test_check_pii.py       # Unit tests for the scanner
     ├── test_confidence_gate.py # Unit tests for the confidence scoring gate
     ├── test_job_watch.py       # Offline unit tests for the job watch filter
-    └── test_framework_update.py # Unit tests for the update check and versioning files
+    ├── test_framework_update.py # Unit tests for the update check and versioning files
+    └── test_adapters.py        # Unit tests for the adapter files, symlinks, and scanners
 ```
 
 ## Quickstart: adapting the template
