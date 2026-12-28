@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Example of an industry-specific schema that inherits every parent field through allOf and $ref, then adds its own optional attributes. Replace the example fields with the ones your industry or workflow needs. Personal configuration stays out of the parent schema.",
+  "allOf": [{"$ref": "./job-hit.parent.schema.json"}],
+  "type": "object",
+  "properties": {
+    "shift_type": {"type": "string", "enum": ["day", "evening", "night", "rotating", "weekend"], "description": "Optional healthcare example: shift pattern for the role."},
+    "license_required": {"type": ["string", "null"], "description": "Optional healthcare example: license or certification the posting requires, or null."},
+    "equity_type": {"type": ["string", "null"], "enum": ["rsu", "stock_options", "espp", "none", null], "description": "Optional technology example: form of equity offered, or null when not stated."}
+  },
+  "additionalProperties": true
+}

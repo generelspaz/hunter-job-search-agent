@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Universal core fields for a discovered job posting in any industry. Industry-specific fields belong in a child schema that inherits this one with allOf and $ref.",
+  "type": "object",
+  "required": ["job_id", "title", "company", "url", "status"],
+  "properties": {
+    "job_id": {"type": "string", "minLength": 1, "description": "Stable identifier used to deduplicate and upsert records."},
+    "title": {"type": "string", "description": "Job title as posted."},
+    "level": {"type": "string", "description": "Seniority or level as posted, for example senior, lead, or director."},
+    "role_type": {"enum": ["ic", "people_management", "influence_leadership", "executive", "hybrid"], "description": "How the role leads: individual contributor, people management, leadership through influence, executive, or a mix."},
+    "company": {"type": "string", "description": "Employer name."},
+    "company_summary": {"type": "string", "description": "Short neutral summary of the employer."},
+    "location": {"type": "string", "description": "Location text as posted."},
+    "location_type": {"enum": ["remote", "hybrid", "onsite"], "description": "Work arrangement."},
+    "url": {"type": "string", "format": "uri", "description": "Link to the posting on the employer site or applicant tracking system."},
+    "ats_platform": {"type": "string", "description": "Applicant tracking system or job board that hosts the posting."},
+    "posted_date": {"type": "string", "format": "date", "description": "Date the posting went live, YYYY-MM-DD."},
+    "age_days": {"type": "integer", "minimum": 0, "description": "Whole days between posted_date and the day the record was checked."},
+    "pay_min": {"type": ["number", "null"], "description": "Low end of the posted pay range, or null when not posted."},
+    "pay_max": {"type": ["number", "null"], "description": "High end of the posted pay range, or null when not posted."},
+    "bonus_notes": {"type": ["string", "null"], "description": "Bonus, equity, or other compensation notes, or null."},
+    "fit_verdict": {"type": "string", "description": "Short assessment of how well the role fits the search criteria."},
+    "warm_contact": {"type": ["string", "null"], "description": "Optional. Recruiter or hiring manager from the LinkedIn Meet the hiring team section, as a name and title or a profile link, or null."},
+    "status": {"enum": ["pending", "applied", "passed", "expired"], "description": "Lifecycle state. Only pending records stay in the active queue."}
+  },
+  "additionalProperties": true
+}

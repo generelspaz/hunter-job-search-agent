@@ -54,6 +54,7 @@ These are the generalized rules Hunter follows. Personal details, contact inform
 
 - Keep submitted applications lightweight until a real person responds. The package is the tailored resume, the cover letter when the form has a field for one, a brief summary, and a tracker row with status `Idle`.
 - Hold deep company research, outreach research, and tiered interview prep packs until a human recruiter or hiring manager responds, or until the owner flags the role as a top-priority target.
+- LinkedIn hiring-team lookup: for every role the owner approves applying to, and for standout Watch Queue picks (not raw daily scan hits), check the matching LinkedIn job posting for a recruiter or hiring manager listed under "Meet the hiring team". Record that person in the optional `warm_contact` field, and draft a short warm outreach note for the owner to send after applying. Never send the note automatically. LinkedIn shows the "Meet the hiring team" card only when signed in, so if public search exposes no contact for an approved target role, open the matching LinkedIn job posting in the signed-in browser, read-only and never auto-messaging, and save any recruiter found into `warm_contact`.
 
 ## Tracking
 

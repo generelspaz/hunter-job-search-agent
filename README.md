@@ -243,7 +243,7 @@ python3 scripts/confidence_gate.py .
 ```text
 Confidence scoring gate
   path: .
-  scanned: 39 text files, 0 denylist term(s), git history not checked
+  scanned: 43 text files, 0 denylist term(s), git history not checked
   base ref: none
 
   severity    deduction  category                            location                                  reason
@@ -316,6 +316,23 @@ cd hunter-job-search-agent
 
 Then open the clone in Meta Muse Code and follow `AGENTS.md`.
 
+## Job-hit schema and watch queue
+
+- [`schemas/job-hit.parent.schema.json`](schemas/job-hit.parent.schema.json) is a JSON Schema (Draft 2020-12) for the 17 core fields every industry needs: `job_id`, `title`, `level`, `role_type`, `company`, `company_summary`, `location`, `location_type`, `url`, `ats_platform`, `posted_date`, `age_days`, `pay_min`, `pay_max`, `bonus_notes`, `fit_verdict`, and `status`. It sets `additionalProperties: true`, so extra fields pass validation.
+- [`schemas/job-hit.child.example.schema.json`](schemas/job-hit.child.example.schema.json) shows how to inherit the parent with `allOf` and `"$ref": "./job-hit.parent.schema.json"`, then add optional fields. It includes generic examples only: `shift_type` and `license_required` for healthcare roles, and `equity_type` for technology roles. Personal configuration belongs in your own child schema, never in the parent.
+
+[`scripts/watch_queue.py`](scripts/watch_queue.py) keeps the queue small. It upserts incoming hits by `job_id`, computes `age_days` from `posted_date`, and checks required fields and the allowed values for `status`, `role_type`, and `location_type`. Only `pending` records stay in `watch-queue.json`. Records marked `applied` or `passed`, and `pending` records older than 14 days (marked `expired`), move into monthly archive files named `archive/YYYY-MM.jsonl`, grouped by the month of `posted_date`. Archives are append-only: earlier lines are never rewritten, and a `job_id` already archived in a month is not written there again. Both `watch-queue.json` and `archive/*.jsonl` are listed in `.gitignore`.
+
+```bash
+python3 scripts/watch_queue.py --input new-hits.json
+python3 scripts/watch_queue.py --input new-hits.jsonl --today 2026-12-28 --expiry-days 14
+python3 scripts/watch_queue.py --export-csv watch-queue-snapshot.csv
+```
+
+The input can be a JSON array, a single JSON object, an object with a `jobs` array, or JSON Lines. The CSV export is one-way and off by default: no CSV file is written unless you pass `--export-csv`, and the export never changes the queue or the archives. Use it when you want a read-only snapshot of the active queue in Google Sheets or Excel.
+
+**LinkedIn hiring-team lookup.** For every role the owner approves applying to, and for standout Watch Queue picks (not raw daily scan hits), check the matching LinkedIn job posting for a recruiter or hiring manager listed under "Meet the hiring team". Record that person in the optional `warm_contact` field, and draft a short warm outreach note for the owner to send after applying. Never send the note automatically. LinkedIn shows the "Meet the hiring team" card only when signed in, so if public search exposes no contact for an approved target role, open the matching LinkedIn job posting in the signed-in browser, read-only and never auto-messaging, and save any recruiter found into `warm_contact`. The parent schema accepts `warm_contact` as an optional string or null.
+
 ## Repository layout
 
 ```
@@ -363,17 +380,22 @@ Then open the clone in Meta Muse Code and follow `AGENTS.md`.
 │   ├── check_pii.py            # PII and secret scanner
 │   ├── confidence_gate.py      # Deterministic confidence scoring gate
 │   ├── check_framework_update.py # Compares VERSION with the upstream release
-│   └── job-watch/              # Job watch runner: collector, filter, board config
+│   ├── job-watch/              # Job watch runner: collector, filter, board config
 │       ├── README.md
 │       ├── boards.json
 │       ├── collect_watch.py
 │       └── filter_watch.py
+│   └── watch_queue.py          # Active watch queue and monthly JSONL archive
+├── schemas/
+│   ├── job-hit.parent.schema.json        # Core job-hit fields for every industry
+│   └── job-hit.child.example.schema.json # Example child schema that inherits the parent
 └── tests/
     ├── test_check_pii.py       # Unit tests for the scanner
     ├── test_confidence_gate.py # Unit tests for the confidence scoring gate
     ├── test_job_watch.py       # Offline unit tests for the job watch filter
     ├── test_framework_update.py # Unit tests for the update check and versioning files
-    └── test_adapters.py        # Unit tests for the adapter files, symlinks, and scanners
+    ├── test_adapters.py        # Unit tests for the adapter files, symlinks, and scanners
+    └── test_watch_queue.py     # Unit tests for the job-hit schemas and watch queue
 ```
 
 ## Quickstart: adapting the template
