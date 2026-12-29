@@ -71,6 +71,13 @@ These are the generalized rules Hunter follows. Personal details, contact inform
 - When the first human recruiter or HR interaction starts with a company, create a short company background brief and save it to that company's folder.
 - Every brief includes a section on the benefits and policies the owner prioritizes, covering the specific figures and eligibility rules the owner asks for. Say "not publicly disclosed" when a figure is not published, and link sources.
 
+## Work-calendar interview blocks
+
+- Whenever a new recruiter screen or interview call is scheduled, if the owner has opted in by configuring a work-calendar block email, automatically send one separate calendar invite to that configured work email for the same time slot. Read the address from the owner's Vault/secrets.
+- Use the owner's user-defined neutral block title, such as `"Personal"` or `"Private"` (never hardcoded), and send an empty description. The block must not mention the company, role, or job search anywhere, including the title, location, links, or attachments, so the work calendar is blocked without leaking private job-search activity.
+- Keep the block separate from the real interview event, and send it only to the owner's configured work email. Send one block per scheduled call and do not create duplicates.
+- The owner's opt-in during onboarding or an upgrade is prior approval for this specific action only. If no work-calendar block email is configured, send nothing. Every other calendar invite still follows `guardrails/approval-policy.yaml`.
+
 ## Interview prep
 
 - Keep prep useful but not overwhelming. Keep a long original as backup, and give the owner a short cheat sheet (3 to 4 pages) plus a middle version (about 8 to 10 pages) written as normal prose that explains the why behind each point.

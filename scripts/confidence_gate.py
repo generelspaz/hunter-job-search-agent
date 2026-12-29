@@ -11,7 +11,7 @@ score from 0.00 to 1.00 and one of three decisions:
   BLOCK       score < review_min, or any hard-block finding (score forced to 0.00)
 
 Thresholds and weights are read from the confidence_gate section of
-guardrails/hitl-policy.yaml. The same input always produces the same output.
+guardrails/approval-policy.yaml. The same input always produces the same output.
 
 Exit codes: 0 = PASS_READY, 1 = BLOCK, 2 = REVIEW, 3 = usage or I/O error.
 
@@ -36,7 +36,7 @@ from dataclasses import dataclass, asdict
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-DEFAULT_POLICY = SCRIPT_DIR.parent / "guardrails" / "hitl-policy.yaml"
+DEFAULT_POLICY = SCRIPT_DIR.parent / "guardrails" / "approval-policy.yaml"
 
 _spec = importlib.util.spec_from_file_location("check_pii", SCRIPT_DIR / "check_pii.py")
 check_pii = importlib.util.module_from_spec(_spec)
@@ -530,7 +530,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check-git-history", action="store_true",
                         help="Check author, committer, and messages of every commit reachable from HEAD")
     parser.add_argument("--base-ref", help="Git ref to diff against for changed-code and diff-size checks")
-    parser.add_argument("--policy", type=Path, default=DEFAULT_POLICY, help="Policy YAML (default: guardrails/hitl-policy.yaml)")
+    parser.add_argument("--policy", type=Path, default=DEFAULT_POLICY, help="Policy YAML (default: guardrails/approval-policy.yaml)")
     parser.add_argument("--json", action="store_true", help="Print the result as JSON")
     args = parser.parse_args(argv)
 

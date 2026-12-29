@@ -37,6 +37,18 @@ autonomous:
     action: Draft emails, replies, and follow-ups for the owner to review.
   - id: stage_publish
     action: Prepare a sanitized staging copy and run the PII scanner.
+  - id: send_work_calendar_block
+    action: Send the owner's configured work email a separate calendar invite when a recruiter screen or interview is scheduled.
+    conditions:
+      requires_owner_opt_in: true
+      recipient: vault/work_calendar_block_email
+      title: "<WORK_CALENDAR_BLOCK_TITLE>"
+      description: ""
+      additional_recipients: []
+    notes: Disabled unless the owner opted in and saved a work email in Vault/secrets. That opt-in
+      approves this action in advance. Use the same time slot and a user-defined neutral title such as Personal
+      or Private (never hardcoded), separate from the real interview event. Never include the company, role, or job
+      search in the title, location, links, or attachments. Send one block per scheduled call.
 
 approval_required:
   - id: submit_application

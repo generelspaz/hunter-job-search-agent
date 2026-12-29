@@ -280,5 +280,52 @@ class ReleaseFilesTests(unittest.TestCase):
                 self.assertEqual(comments, [])
 
 
+class WorkCalendarBlockTests(unittest.TestCase):
+    def read(self, relative):
+        return (ROOT / relative).read_text(encoding="utf-8")
+
+    def test_policy_limits_blocks_to_opted_in_owner(self):
+        policy = self.read("guardrails/approval-policy.yaml")
+        autonomous = policy.split("\nautonomous:\n", 1)[1].split("\napproval_required:\n", 1)[0]
+        match = re.search(r"^  - id: send_work_calendar_block\n(.*?)(?=^  - id: |\Z)", autonomous, re.M | re.S)
+        self.assertIsNotNone(match)
+        entry = match.group(1)
+        for line in (
+            "      requires_owner_opt_in: true",
+            "      recipient: vault/work_calendar_block_email",
+            '      title: "<WORK_CALENDAR_BLOCK_TITLE>"',
+            '      description: ""',
+            "      additional_recipients: []",
+        ):
+            self.assertIn(line + "\n", entry)
+
+    def test_onboarding_and_upgrade_prompt_for_block_settings(self):
+        for relative in (
+            "agent/memory-schema.md",
+            "skills/job-hunter-getting-started/SKILL.md",
+            "UPGRADING.md",
+            "routines/weekly-framework-update-check.md",
+        ):
+            with self.subTest(file=relative):
+                content = self.read(relative)
+                for phrase in (
+                    "<YOUR_WORK_EMAIL>",
+                    "<WORK_CALENDAR_BLOCK_TITLE>",
+                    "Vault/secrets",
+                    '"Personal"',
+                    '"Private"',
+                    "empty description",
+                ):
+                    self.assertIn(phrase, content)
+
+    def test_block_rule_is_documented(self):
+        for relative in ("README.md", "agent/operating-rules.md"):
+            with self.subTest(file=relative):
+                content = self.read(relative)
+                self.assertIn('### Work-calendar interview blocks' if relative == "README.md" else '## Work-calendar interview blocks', content)
+                self.assertIn("empty description", content)
+                self.assertIn("no work-calendar block email is configured", content)
+
+
 if __name__ == "__main__":
     unittest.main()

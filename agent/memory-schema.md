@@ -94,6 +94,15 @@ This document lists what the job-search agent collects during onboarding and kee
 | Formatting | `<YOUR_FORMATTING_PREFERENCES>` (for example, tables for lists, no em dashes) |
 | Time zone | `<YOUR_TIME_ZONE>`. Report times in this zone with a short zone label. |
 
+## 8. Work-calendar interview blocks (`Vault-only` / `Durable Memory`)
+
+Ask for these fields during initial onboarding and during framework upgrades.
+
+| Field | Tier | Default or placeholder |
+| --- | --- | --- |
+| Work calendar block email (optional) | `Vault-only` | `<YOUR_WORK_EMAIL>`. Kept in the owner's Vault/secrets, never hardcoded in the repository or memory. Default is unset, which disables the feature. |
+| Work calendar block title | `Durable Memory` | `<WORK_CALENDAR_BLOCK_TITLE>`. A user-defined neutral title such as `"Personal"` or `"Private"` (never hardcoded), always sent with an empty description and separate from the real interview event. |
+
 ## Keeping the schema current
 
 - When the owner changes a preference, update the matching field in its storage tier and confirm the change with the owner.

@@ -8,7 +8,7 @@
 - `agent/profile.json`: agent name, description, and capabilities.
 - `agent/operating-rules.md`: generalized operating and preference rules.
 - `agent/memory-schema.md`: startup fields and storage tiers.
-- `guardrails/hitl-policy.yaml`: autonomous, approval-required, and prohibited actions.
+- `guardrails/approval-policy.yaml`: autonomous, approval-required, and prohibited actions.
 - `skills/`, `routines/`, and `scripts/`: reusable skills, scheduled workflows, and tools.
 
 ## What the adapters do

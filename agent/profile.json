@@ -14,7 +14,7 @@
     "weekly job-hunt retrospectives"
   ],
   "guardrails": {
-    "policy": "guardrails/hitl-policy.yaml",
+    "policy": "guardrails/approval-policy.yaml",
     "pii_check": "scripts/check_pii.py",
     "credentials": "Stored in the credential vault. Never printed in chat, logs, or documents.",
     "publication_gate": "Every operating rule, skill, or procedure is classified as private by default or as public-eligible. On any new or changed rule, skill, or procedure, the agent asks the owner whether a scrubbed, generic version should be added to the public repository. Private items are never auto-published. Approved public updates go through the publisher workflow, PII and secret checks, and unit tests before main."

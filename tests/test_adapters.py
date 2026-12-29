@@ -23,7 +23,7 @@ CORE_REFERENCES = [
     "agent/profile.json",
     "agent/operating-rules.md",
     "agent/memory-schema.md",
-    "guardrails/hitl-policy.yaml",
+    "guardrails/approval-policy.yaml",
     "skills/",
     "routines/",
     "scripts/",

@@ -254,7 +254,7 @@ class HeuristicTests(GateCase):
         self.assertNotIn("missing_tests_for_changed_code", self.categories(r2))
 
     def test_policy_file_drives_thresholds(self):
-        policy = gate.load_policy(ROOT / "guardrails" / "hitl-policy.yaml")
+        policy = gate.load_policy(ROOT / "guardrails" / "approval-policy.yaml")
         self.assertEqual(policy["pass_ready_min"], 0.90)
         self.assertEqual(policy["review_min"], 0.60)
         self.assertEqual(policy["weights"]["ambiguous_geographic_reference"], 0.05)

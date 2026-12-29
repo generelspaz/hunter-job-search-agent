@@ -47,7 +47,7 @@ If the owner's copy is a Git clone or fork, `git fetch` from the upstream remote
    ```
 3. Sort each change into one of these groups:
    - **New starter memory.** A new field or default in `agent/memory-schema.md`.
-   - **New or changed guardrail.** A rule in `agent/operating-rules.md`, `guardrails/hitl-policy.yaml`, or a skill.
+   - **New or changed guardrail.** A rule in `agent/operating-rules.md`, `guardrails/approval-policy.yaml`, or a skill.
    - **New or changed skill, routine, or script.**
    - **Documentation or wording only.**
 4. For a `major` update, also read any migration notes in the changelog before proposing changes.
@@ -64,6 +64,15 @@ Walk through the changes one group at a time, in plain language. For each change
 - **Documentation only.** Apply it unless the owner objects.
 
 Do not apply any change the owner has not approved.
+
+### Work-calendar interview block settings
+
+During a framework upgrade, prompt the owner for the following optional settings if they have not been asked before. Keep existing settings, and do not ask again if the owner previously declined, unless the owner wants to revisit the choice.
+
+- **Work calendar block email:** `<YOUR_WORK_EMAIL>` (optional). Have the owner save it directly to their Vault/secrets through a secure hand-off, and never hardcode it in the repository or memory. If it is not configured, send no work-calendar block.
+- **Work calendar block title:** `<WORK_CALENDAR_BLOCK_TITLE>`. Ask for a user-defined neutral title such as `"Personal"` or `"Private"` (never hardcoded), and save it in private Durable Memory. The block is always a separate event from the real interview event and is always sent with an empty description.
+
+Enable automatic blocks for newly scheduled recruiter screens and interviews only if the owner approves. Otherwise leave the feature disabled.
 
 ## Step 5: Apply the approved changes
 

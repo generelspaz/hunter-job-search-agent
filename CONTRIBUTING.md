@@ -33,7 +33,7 @@ CI runs the same two commands on every pull request and on pushes to `main`. CI 
 
 - **ATS collectors.** Add a collector function in `scripts/job-watch/collect_watch.py`, register its board key in `scripts/job-watch/boards.json` with public example tenants, and document the key in `scripts/job-watch/README.md`. If the platform name should count as an employer source in filtering, add it to `EMPLOYER` in `scripts/job-watch/filter_watch.py`. Add offline tests with saved sample responses in `tests/test_job_watch.py`.
 - **Skills.** Add a folder under `skills/` with a `SKILL.md` that describes the steps, inputs, outputs, and the points where the owner approves. Link it from the README.
-- **Guardrails.** Update `guardrails/hitl-policy.yaml` and the matching section of `agent/operating-rules.md` or the README so the policy file and the prose stay in sync. Do not loosen the prohibited actions.
+- **Guardrails.** Update `guardrails/approval-policy.yaml` and the matching section of `agent/operating-rules.md` or the README so the policy file and the prose stay in sync. Do not loosen the prohibited actions.
 
 ## Keep contributions generic and free of personal data
 

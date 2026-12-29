@@ -97,6 +97,12 @@ These rules shape how much work goes into each application and what the owner co
 - **Submission gate.** Before Submit is clicked, the owner sees a review summary of the application and explicitly confirms it.
 - **Presentation pages.** Executive-facing presentation pages carry an on-page Light/Dark mode toggle that is independent of the system setting and opens in Light mode.
 
+### Work-calendar interview blocks
+
+Whenever a new recruiter screen or interview call is scheduled, and the owner has enabled this optional feature by configuring a work-calendar block email, the agent automatically sends a separate calendar invite to that work email for the same time slot. The invite uses the owner's configured user-defined neutral title, such as `"Personal"` or `"Private"`, with an empty description. It never mentions the company, role, or job search, so the work calendar is blocked without revealing private job-search activity. Only the owner's work email receives the invite. If no work-calendar block email is configured, nothing is sent.
+
+The owner is asked for these settings during [onboarding](skills/job-hunter-getting-started/SKILL.md) and during [framework upgrades](UPGRADING.md#work-calendar-interview-block-settings). The email address stays in the owner's Vault/secrets, and the title is a private memory preference. See [`agent/memory-schema.md`](agent/memory-schema.md).
+
 ## Why posting freshness and exact keywords matter
 
 These notes explain the timing and keyword rules used by the daily job watch and the resume tailoring step.
@@ -133,12 +139,13 @@ This gate is the canonical model for deciding which agent rules, skills, and pro
 
 ## Human-in-the-loop safety model
 
-The machine-readable version of this table is [`guardrails/hitl-policy.yaml`](guardrails/hitl-policy.yaml).
+The machine-readable version of this table is [`guardrails/approval-policy.yaml`](guardrails/approval-policy.yaml).
 
 | Action | Mode | Rule |
 | --- | --- | --- |
 | Search job boards and employer sites | Autonomous | Pace requests between pages to avoid rate limits. Skip any site that asks for a fresh login during an unattended run. |
 | Read email, calendar, and drive for pipeline updates | Autonomous | Read only. |
+| Send a neutral work-calendar block to the owner's configured work email | Autonomous | Only after the owner opts in. Neutral title, empty description, and no other recipients. |
 | Update the master tracker and interaction logs | Autonomous | Apply the owner's status rules (`Idle` until a person responds, then `Active`). Report changes made. |
 | Write tailored resumes, cover letters, briefs, and prep docs to the owner's drive | Autonomous | Save to the matching company and position folder. |
 | Create a new application portal account | Approval required | Prefer Continue with Google. Otherwise propose Forgot Password with the owner's professional email, then a new account with a vault-generated password. |
@@ -233,7 +240,7 @@ The private denylist can list the repository's own public handle. Pass `--expect
 | `REVIEW` | Score from 0.60 to 0.89 and no hard block | 2 | The owner reviews each flagged signal before approving. |
 | `BLOCK` | Score below 0.60, or any hard block | 1 | Cannot proceed. Fix the findings and rerun. |
 
-A usage or I/O error exits with 3. Thresholds, weights, and caps are read from the `confidence_gate` section of [`guardrails/hitl-policy.yaml`](guardrails/hitl-policy.yaml).
+A usage or I/O error exits with 3. Thresholds, weights, and caps are read from the `confidence_gate` section of [`guardrails/approval-policy.yaml`](guardrails/approval-policy.yaml).
 
 Sample run on this repository:
 
@@ -376,7 +383,7 @@ The input can be a JSON array, a single JSON object, an object with a `jobs` arr
 │   ├── weekly-retrospective.md
 │   └── weekly-framework-update-check.md
 ├── guardrails/
-│   └── hitl-policy.yaml        # Autonomous, approval-required, and prohibited actions, plus confidence gate thresholds
+│   └── approval-policy.yaml        # Autonomous, approval-required, and prohibited actions, plus confidence gate thresholds
 ├── scripts/
 │   ├── check_pii.py            # PII and secret scanner
 │   ├── confidence_gate.py      # Deterministic confidence scoring gate
@@ -403,7 +410,7 @@ The input can be a JSON array, a single JSON object, an object with a `jobs` arr
 
 1. Copy this repository and replace the placeholders (`<YOUR_TARGET_LOCATIONS>`, `<YOUR_BASE_FLOOR>`, `<YOUR_TRACKER_SHEET_ID>`, and so on) with your own values in your private copy. Keep real IDs out of anything you plan to share.
 2. Run [`skills/job-hunter-getting-started`](skills/job-hunter-getting-started/SKILL.md) with your agent to build your full work history, drive folders, and tracker, and to set your safety defaults.
-3. Review [`guardrails/hitl-policy.yaml`](guardrails/hitl-policy.yaml) and [`agent/operating-rules.md`](agent/operating-rules.md). Tighten any rule you want; do not loosen the prohibited ones.
+3. Review [`guardrails/approval-policy.yaml`](guardrails/approval-policy.yaml) and [`agent/operating-rules.md`](agent/operating-rules.md). Tighten any rule you want; do not loosen the prohibited ones.
 4. Schedule the routines in [`routines/`](routines/) at times that suit your time zone. The weekly framework update check ships ready to schedule at `0 9 * * 1`.
 5. Before sharing your copy, create a private denylist outside the repo and run:
    ```bash

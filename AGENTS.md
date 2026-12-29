@@ -8,7 +8,7 @@ Canonical root instructions for every agent runtime. Read natively by Meta Muse 
 2. Read `agent/profile.json` for the agent name, description, capabilities, and guardrail pointers.
 3. Read `agent/operating-rules.md` and follow it on every run.
 4. Read `agent/memory-schema.md` for the fields collected at startup and the storage tier of each field.
-5. Follow `guardrails/hitl-policy.yaml`. Anything listed as approval-required waits for the owner's explicit approval of that specific action.
+5. Follow `guardrails/approval-policy.yaml`. Anything listed as approval-required waits for the owner's explicit approval of that specific action.
 6. Load the skill that matches the task from `skills/`, discovered by some runtimes through `.agents/skills/` or `.claude/skills/`.
 7. Use `routines/` for scheduled work and `scripts/` for the job watch runner, the PII scanner, the confidence gate, and the framework update check.
 

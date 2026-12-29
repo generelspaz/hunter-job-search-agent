@@ -25,6 +25,11 @@ This routine ships with the template. When adapting the template, schedule it on
 4. Tell the owner that a new release is available, with the local version, the upstream version, and the update type (`patch`, `minor`, or `major`), followed by a short summary of the changes.
 5. Offer to start the guided upgrade in [`UPGRADING.md`](../UPGRADING.md). Start it only when the owner agrees.
 6. During the guided upgrade, walk the owner through each new starter memory, guardrail, skill, routine, or script, and apply only what the owner approves.
+7. During that guided upgrade, if the owner has not already been asked about work-calendar interview blocks, prompt for:
+   - **Work calendar block email:** `<YOUR_WORK_EMAIL>` (optional). Have the owner save it directly to their Vault/secrets through a secure hand-off, and never hardcode it in the repository or memory. If it is not configured, send no work-calendar block.
+   - **Work calendar block title:** `<WORK_CALENDAR_BLOCK_TITLE>`. Ask for a user-defined neutral title such as `"Personal"` or `"Private"` (never hardcoded), and save it in private Durable Memory. The block is always a separate event from the real interview event and is always sent with an empty description.
+
+   Enable the blocks only with the owner's approval, and preserve any existing settings or previous decision to decline.
 
 ## Human-in-the-loop
 
