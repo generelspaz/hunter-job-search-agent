@@ -14,7 +14,7 @@ Run when a rejection arrives after the owner spoke with a human recruiter or int
 ## Steps
 
 1. Confirm the rejection, the company, the role, and the person who communicated it, using email and the tracker.
-2. Update the master tracker status to Rejected, with the date and source.
+2. Update the master tracker, with the date and source. Set the Stage to `Rejected after HR Screen` if the owner only had an HR or recruiter screen, or `Rejected after Interview` if the owner had a hiring manager, technical, or later interview. Keep `HR / Recruiter Screen` distinct from interviews when deciding which applies. Keep the Status as `Active`, because a real person was involved.
 3. Draft a short, polite reply in the owner's voice:
    - Thank them for their time and the update.
    - Ask for any candid feedback or general signal they can share, such as interview performance, level calibration, or role fit.

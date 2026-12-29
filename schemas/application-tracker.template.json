@@ -1,0 +1,82 @@
+{
+  "description": "Template for the master job-application tracker. Column headers match the onboarding tracker sheet. Each example row is generic. Status and Stage are separate columns.",
+  "columns": [
+    "Company",
+    "Role",
+    "Posting URL",
+    "Date Applied",
+    "Status",
+    "Stage",
+    "Stage Date",
+    "Comp Range",
+    "Location/Remote",
+    "Portal/ATS",
+    "Drive Folder Link",
+    "Recruiter/Contact",
+    "Last Update",
+    "Next Step",
+    "Notes"
+  ],
+  "example_rows": [
+    {
+      "Company": "Acme Corp",
+      "Role": "Director of Operations",
+      "Posting URL": "https://example.com/jobs/acme-1",
+      "Date Applied": "2026-12-01",
+      "Status": "Idle",
+      "Stage": "Applied",
+      "Stage Date": "2026-12-01",
+      "Notes": "Automated confirmation only."
+    },
+    {
+      "Company": "Example Health",
+      "Role": "Program Manager",
+      "Posting URL": "https://example.com/jobs/health-2",
+      "Date Applied": "2026-12-02",
+      "Status": "Active",
+      "Stage": "HR / Recruiter Screen",
+      "Stage Date": "2026-12-10",
+      "Notes": "Recruiter screen scheduled."
+    },
+    {
+      "Company": "Northwind Traders",
+      "Role": "Engineering Manager",
+      "Posting URL": "https://example.com/jobs/northwind-3",
+      "Date Applied": "2026-12-03",
+      "Status": "Active",
+      "Stage": "Hiring Manager Interview",
+      "Stage Date": "2026-12-15",
+      "Notes": ""
+    },
+    {
+      "Company": "Contoso Ltd",
+      "Role": "Platform Lead",
+      "Posting URL": "https://example.com/jobs/contoso-4",
+      "Date Applied": "2026-12-03",
+      "Status": "Active",
+      "Stage": "Technical Interview",
+      "Stage Date": "2026-12-16",
+      "Notes": ""
+    },
+    {
+      "Company": "Fabrikam Inc",
+      "Role": "Head of Support",
+      "Posting URL": "https://example.com/jobs/fabrikam-5",
+      "Date Applied": "2026-11-20",
+      "Status": "Active",
+      "Stage": "Rejected after Interview",
+      "Stage Date": "2026-12-18",
+      "Notes": "Feedback request drafted for review."
+    },
+    {
+      "Company": "Tailspin Toys",
+      "Role": "Operations Lead",
+      "Posting URL": "https://example.com/jobs/tailspin-6",
+      "Date Applied": "2026-11-22",
+      "Status": "Idle",
+      "Stage": "Rejected (no interview)",
+      "Stage Date": "2026-12-05",
+      "Notes": "Automated rejection."
+    }
+  ]
+}

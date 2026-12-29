@@ -33,6 +33,15 @@ autonomous:
   - id: update_tracker
     action: Update the master tracker and interaction logs using the owner's status rules.
     notes: Idle until a real person responds; Active after a human recruiter or hiring team responds.
+      Record Stage separately from Status. Keep the HR / Recruiter Screen stage distinct from hiring manager
+      and technical interviews, and split rejections into Rejected after HR Screen, Rejected after Interview,
+      and Rejected (no interview).
+  - id: check_context_version
+    action: Check the owner's context version and ask the owner to verify current processes and pipeline states when it is due.
+    notes: Due when context_version differs from verified_context_version, the framework VERSION differs from
+      verified_framework_version, the agent was upgraded, or the context was never verified. List each active
+      company with its Stage and Status and ask for confirmation or corrections. Do not rely on unverified
+      pipeline states until the owner answers. Use scripts/pipeline_state.py context-check.
   - id: draft_messages
     action: Draft emails, replies, and follow-ups for the owner to review.
   - id: stage_publish
@@ -88,6 +97,9 @@ approval_required:
       as private or public-eligible before the turn ends. Unless the item is explicitly marked private,
       immediately ask in that same turn whether to publish a scrubbed, generic version to the public
       repository, or stage it directly for public release, so rule updates never silently stay local-only.
+  - id: change_owner_pipeline_state
+    action: Change a tracker Stage or Status the owner set, or apply migrated Stage values to an existing tracker.
+    notes: Propose the change and apply it only after the owner confirms it.
   - id: delete_or_share
     action: Delete files or share documents outside the owner's accounts.
 

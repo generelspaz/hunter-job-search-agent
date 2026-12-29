@@ -31,10 +31,11 @@ Find new roles that fit the owner's criteria, verify them, and present a short l
 8. Apply the freshness rules. Record the posted date of each remaining role. Prioritize net-new postings from the last 24 to 72 hours. Keep postings between 3 and 14 days old, listed after the fresh ones. Drop cold postings older than 14 days unless the role is a standout fit or there is a warm recruiter contact, and say which exception applies when one is kept.
 9. Check the application inboxes for new replies, interview invites, assessments, and rejections. Update tracker statuses:
    - Keep submitted applications `Idle` until a real person responds.
-   - Move a row to `Active` (or its specific stage) when a human recruiter or hiring team member responds.
-   - Mark rejections, noting whether a human was involved.
+   - Move a row to `Active` when a human recruiter or hiring team member responds.
+   - Update the separate `Stage` field: `Applied`, `HR / Recruiter Screen`, `Hiring Manager Interview`, `Technical Interview`, `Final Loop`, or `Offer`. Keep the HR or recruiter screen distinct from hiring manager and technical interviews.
+   - Mark rejections by Stage: `Rejected after HR Screen`, `Rejected after Interview`, or `Rejected (no interview)` when no human was involved. Mark roles the owner dropped as `Withdrawn`.
 10. Add new roles that were found to the seen list.
-11. Report to the owner: verified new matches ordered newest first, with the posted date, employer link, pay, location, and why each fits; pipeline updates; and any sites skipped. If nothing clears the bar, say so briefly.
+11. Report to the owner: verified new matches ordered newest first, with the posted date, employer link, pay, location, and why each fits; pipeline updates, with each Stage counted separately; and any sites skipped. If nothing clears the bar, say so briefly.
 
 ## Human-in-the-loop
 

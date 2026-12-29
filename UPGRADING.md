@@ -91,6 +91,22 @@ python3 scripts/check_framework_update.py
 
 The tests should pass, the scanner should report no findings, and the update check should exit `0`. If anything fails, restore the backup from Step 5 and tell the owner what failed.
 
+### Verify current processes and pipeline states
+
+An upgrade changes the agent's setup, so the saved pipeline may no longer match what the owner knows. The owner's private context state tracks this with `context_version`, `verified_context_version`, `verified_framework_version`, and `last_verified`. After an upgrade, the framework `VERSION` differs from `verified_framework_version`, so the agent must verify current processes and pipeline states with the owner.
+
+1. If the release adds the `Stage` column and the owner's tracker does not have it, follow [`schemas/tracker-stage-migration.md`](schemas/tracker-stage-migration.md). Propose stages and let the owner confirm them. Never overwrite tracker rows without the owner's confirmation.
+2. Run the context check:
+   ```bash
+   python3 scripts/pipeline_state.py context-check --state <CONTEXT_STATE_FILE> --tracker <TRACKER_EXPORT>
+   ```
+3. If it exits `10`, show the owner the prompt. It lists each active company with its Stage and Status, lists closed rows separately, and asks the owner to confirm or correct each one and to confirm current processes. Wait for the owner's answer before relying on saved pipeline states in summaries, follow-ups, prep, or retrospectives.
+4. Apply the corrections the owner gives.
+5. Record the confirmation:
+   ```bash
+   python3 scripts/pipeline_state.py mark-verified --state <CONTEXT_STATE_FILE> --date <YYYY-MM-DD>
+   ```
+
 ## Step 7: Report
 
-Tell the owner the new version, which changes were applied, which were skipped, and any new starter memory fields that still need the owner's own value. Keep the summary short.
+Tell the owner the new version, which changes were applied, which were skipped, and any new starter memory fields that still need the owner's own value. Include whether the owner verified current processes and pipeline states, and any corrections they made. Keep the summary short.

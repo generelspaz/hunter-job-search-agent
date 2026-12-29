@@ -82,6 +82,7 @@ This document lists what the job-search agent collects during onboarding and kee
 | Master tracker and seen list locations | `Private Config` | `<YOUR_TRACKER_SHEET_ID>`, `<YOUR_SEEN_LIST_LOCATION>` |
 | Posting freshness window | `Durable Memory` | Prioritize net-new postings from the last 24 to 72 hours. Drop postings older than 14 days unless the fit is a standout or there is a warm recruiter contact. |
 | Tracker status rules | `Durable Memory` | A submitted application stays `Idle` until a real person responds, then becomes `Active`. |
+| Tracker Stage rules | `Durable Memory` | Each tracker row has a `Stage` separate from `Status`: `Applied`, `HR / Recruiter Screen`, `Hiring Manager Interview`, `Technical Interview`, `Final Loop`, `Offer`, `Rejected after HR Screen`, `Rejected after Interview`, `Rejected (no interview)`, and `Withdrawn`. The HR or recruiter screen stays distinct from hiring manager and technical interviews. |
 | Weekly retrospective | `Durable Memory` | Weekly summary of applications, responses, rejections, and patterns, with proposed changes for the owner to decide on. |
 | Public portfolio traffic tracking (optional) | `Private Config` | `<YOUR_PUBLIC_PORTFOLIO_REPOS>`. When enabled, the weekly retrospective records views, unique visitors, clones, and top referrers in a local CSV. |
 
@@ -103,8 +104,21 @@ Ask for these fields during initial onboarding and during framework upgrades.
 | Work calendar block email (optional) | `Vault-only` | `<YOUR_WORK_EMAIL>`. Kept in the owner's Vault/secrets, never hardcoded in the repository or memory. Default is unset, which disables the feature. |
 | Work calendar block title | `Durable Memory` | `<WORK_CALENDAR_BLOCK_TITLE>`. A user-defined neutral title such as `"Personal"` or `"Private"` (never hardcoded), always sent with an empty description and separate from the real interview event. |
 
+## 9. Context versioning (`Private Config`)
+
+| Field | Tier | Default or placeholder |
+| --- | --- | --- |
+| Context state location | `Private Config` | `<CONTEXT_STATE_FILE>`, outside any shared repository. The example shape is [`agent/context-state.example.json`](context-state.example.json). |
+| `context_version` | `Private Config` | Integer starting at 1. Increase it by 1 whenever the owner updates the agent's context, rules, or setup. |
+| `verified_context_version` | `Private Config` | The `context_version` the owner last confirmed, or null. |
+| `verified_framework_version` | `Private Config` | The framework `VERSION` the owner last confirmed, or null. A framework upgrade makes it differ from `VERSION`. |
+| `last_verified` | `Private Config` | Date the owner last confirmed current processes and pipeline states, `YYYY-MM-DD`, or null. |
+
+When verification is due, list each active company with its Stage and Status, ask the owner to confirm or correct them and to confirm current processes, and wait for the answer before relying on saved pipeline states.
+
 ## Keeping the schema current
 
 - When the owner changes a preference, update the matching field in its storage tier and confirm the change with the owner.
+- When the owner changes context, rules, or setup, increase `context_version` and run the context verification check before relying on saved processes or pipeline states.
 - When a new field is needed, add it here with its storage tier before relying on it.
 - Before sharing any copy of this repository, check that it still contains placeholders only.

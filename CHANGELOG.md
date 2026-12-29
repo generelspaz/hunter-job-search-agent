@@ -12,6 +12,21 @@ This project follows [Semantic Versioning 2.0.0](https://semver.org/). The curre
 | Minor (`x.Y.0`) | New starter memories, guardrails, skills, routines, or scripts are added, or existing ones gain backward-compatible behavior. | New defaults are offered to you. Your existing answers and preferences stay as they are. |
 | Patch (`x.y.Z`) | Wording fixes, documentation corrections, or bug fixes that do not add or change behavior. | Safe to apply. Review the diff and accept it. |
 
+## [1.2.0] - 2026-12-29
+
+### Added
+
+- Pipeline Stage tracking. [`schemas/application-tracker.schema.json`](schemas/application-tracker.schema.json) adds a `Stage` field separate from the `Idle` and `Active` status, with the values `Applied`, `HR / Recruiter Screen`, `Hiring Manager Interview`, `Technical Interview`, `Final Loop`, `Offer`, `Rejected after HR Screen`, `Rejected after Interview`, `Rejected (no interview)`, and `Withdrawn`. The HR or recruiter screen stays distinct from hiring manager and technical interviews. [`schemas/application-tracker.template.json`](schemas/application-tracker.template.json) shows the tracker columns with generic example rows.
+- Migration note for existing trackers in [`schemas/tracker-stage-migration.md`](schemas/tracker-stage-migration.md).
+- Pipeline summaries, the daily job watch report, and the weekly retrospective count each Stage separately, and report Idle and Active counts separately from Stage counts.
+- Context versioning. [`agent/context-state.example.json`](agent/context-state.example.json) and [`schemas/context-state.schema.json`](schemas/context-state.schema.json) record `context_version`, `verified_context_version`, `verified_framework_version`, and `last_verified`. Whenever the owner updates the agent's context, rules, or setup, or the agent is upgraded, the agent asks the owner to verify current processes and pipeline states, listing each active company with its Stage and Status, before relying on them. This check is wired into onboarding, [`UPGRADING.md`](UPGRADING.md), the weekly framework update check, the operating rules, and the approval policy.
+- [`scripts/pipeline_state.py`](scripts/pipeline_state.py), a standard-library script with `validate`, `summary`, `migrate`, `context-check`, `bump-context`, and `mark-verified` commands, and unit tests for tracker validation, Stage counts, migration proposals, and context version-bump detection.
+
+### Upgrade notes
+
+- Add a `Stage` column to existing trackers using the migration note, and confirm proposed stages with the owner.
+- Create the owner's private context state from the example file, then run the context verification with the owner.
+
 ## [1.1.0] - 2026-12-27
 
 ### Added

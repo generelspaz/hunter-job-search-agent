@@ -20,12 +20,14 @@ Review the week's job search and explain what is working, what is not, and what 
 ## Steps
 
 1. Read the master tracker and both application inboxes for the past 7 days.
-2. Count applications sent this week and in total, human responses, screens and interviews, assessments, and rejections. Separate automated rejections from rejections after human contact.
+2. Count applications sent this week and in total, human responses, assessments, and rejections. Count each tracker Stage separately: `Applied`, `HR / Recruiter Screen`, `Hiring Manager Interview`, `Technical Interview`, `Final Loop`, `Offer`, `Rejected after HR Screen`, `Rejected after Interview`, `Rejected (no interview)`, and `Withdrawn`. Keep HR or recruiter screens separate from hiring manager interviews and technical interviews. Report rejections after an HR screen, rejections after an interview, and rejections with no interview as separate counts. Report the Idle and Active status counts separately from the Stage counts. `python3 scripts/pipeline_state.py summary <TRACKER_EXPORT>` prints these counts.
+   - If the tracker has no Stage column, follow [`schemas/tracker-stage-migration.md`](../schemas/tracker-stage-migration.md) and propose stages for the owner to confirm.
+   - Run `python3 scripts/pipeline_state.py context-check --state <CONTEXT_STATE_FILE> --tracker <TRACKER_EXPORT>`. If it exits `10`, show the owner the verification prompt and ask them to confirm or correct each company's Stage and Status before the retrospective relies on the pipeline.
 3. Group outcomes by role level, role type, application channel or ATS, domain match, and company type. Note small sample sizes instead of overstating patterns.
 4. Check for loose ends: applications missing confirmation, incomplete portal submissions, stale active threads, and tracker rows with inconsistent statuses.
 5. Take the weekly GitHub traffic snapshot (see [GitHub traffic snapshot](#github-traffic-snapshot)).
 6. Write the retrospective:
-   - **Summary:** the week's numbers.
+   - **Summary:** the week's numbers, including a count for each Stage.
    - **What's working:** patterns with human responses, with the evidence.
    - **What isn't working:** patterns with no responses or rejections, with the evidence.
    - **Portfolio traffic:** views, unique visitors, and clones per repository, notable spikes compared with earlier snapshots, and any ATS or email referrers.

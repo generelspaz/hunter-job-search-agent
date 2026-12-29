@@ -14,7 +14,7 @@ Hunter covers the job search from finding roles to following up after a decision
 | Job discovery | Focuses on high-fit leadership and architecture roles and skips pure hands-on individual contributor postings unless the owner asks to apply. Runs a scheduled watch across employer applicant tracking systems and career sites (Greenhouse, Ashby, Lever, Workday, SmartRecruiters, Eightfold, Workable, Oracle Recruiting, Amazon Jobs, Built In, Google Careers, Apple Jobs, Netflix, Meta Careers, iCIMS, SAP SuccessFactors, Phenom, BambooHR, and Rippling), job boards, and web search. Deduplicates against the tracker and a seen list, verifies each posting is live on the employer site, and checks the posted base pay against the owner's floor. Prioritizes net-new postings from the last 24 to 72 hours, drops cold postings older than 14 days unless the fit is a standout or there is a warm recruiter contact, and lists matches newest first with their posted dates. | Picks which roles to pursue. |
 | Tailored materials | Writes a resume tailored to each role from the full work history. When the form has an optional or required cover letter field, it drafts and attaches a tailored cover letter by default. On every tailored resume pass, regardless of ATS platform, it runs an exact-keyword check against the job description and replaces the candidate's own phrasing with the posting's exact terminology wherever that wording accurately describes real experience. Resume project entries show the full `github.com/<user>/<repo>` path as visible text so printed copies work. | Reviews materials before submission. |
 | Applications | Fills employer application forms from the full work history and saved answers, and uses the vault for portal sign-ins. Prepares a review summary of each application. | Confirms the review summary before Submit is clicked, and approves every legal, arbitration, privacy, or background-check attestation. |
-| Tracking | Keeps a master tracker sheet current. Submitted applications with no reply from a person are marked `Idle` and stay lightweight: tailored resume, cover letter, brief summary, and tracker row. They move to `Active` only when a recruiter or hiring team member responds, which is also when deeper research and prep begin. | Confirms status changes that are ambiguous. |
+| Tracking | Keeps a master tracker sheet current. Submitted applications with no reply from a person are marked `Idle` and stay lightweight: tailored resume, cover letter, brief summary, and tracker row. They move to `Active` only when a recruiter or hiring team member responds, which is also when deeper research and prep begin. A separate `Stage` field records how far each process has gone. | Confirms status changes that are ambiguous. |
 | Company research | When the first human recruiter or HR contact starts at a company, writes a short company brief with sourced facts, including a section on the benefits and policies the owner prioritizes. See [`skills/company-background-brief`](skills/company-background-brief/SKILL.md). | Reads and corrects. |
 | Interview prep | Builds a tiered prep package: a long backup document, a middle guide of about 8 to 10 pages, a short cheat sheet of 3 to 4 pages, one-page sheets per interview scenario, and a coding sheet when a screen may include coding. See [`skills/interview-prep-pack`](skills/interview-prep-pack/SKILL.md). | Chooses which version to use. |
 | Post-rejection follow-up | After a rejection that follows a human screen or interview, drafts a polite request for candid feedback and logs any feedback received. See [`skills/post-rejection-feedback`](skills/post-rejection-feedback/SKILL.md). | Reviews and sends, or declines. Nothing is sent automatically. |
@@ -146,7 +146,7 @@ The machine-readable version of this table is [`guardrails/approval-policy.yaml`
 | Search job boards and employer sites | Autonomous | Pace requests between pages to avoid rate limits. Skip any site that asks for a fresh login during an unattended run. |
 | Read email, calendar, and drive for pipeline updates | Autonomous | Read only. |
 | Send a neutral work-calendar block to the owner's configured work email | Autonomous | Only after the owner opts in. Neutral title, empty description, and no other recipients. |
-| Update the master tracker and interaction logs | Autonomous | Apply the owner's status rules (`Idle` until a person responds, then `Active`). Report changes made. |
+| Update the master tracker and interaction logs | Autonomous | Apply the owner's status rules (`Idle` until a person responds, then `Active`) and record `Stage` separately. Report changes made. |
 | Write tailored resumes, cover letters, briefs, and prep docs to the owner's drive | Autonomous | Save to the matching company and position folder. |
 | Create a new application portal account | Approval required | Prefer Continue with Google. Otherwise propose Forgot Password with the owner's professional email, then a new account with a vault-generated password. |
 | Submit a job application | Approval required | The owner reviews a summary of the filled form and attachments, then explicitly confirms that submission. |
@@ -251,7 +251,7 @@ python3 scripts/confidence_gate.py .
 ```text
 Confidence scoring gate
   path: .
-  scanned: 43 text files, 0 denylist term(s), git history not checked
+  scanned: 50 text files, 0 denylist term(s), git history not checked
   base ref: none
 
   severity    deduction  category                            location                                  reason
@@ -341,6 +341,39 @@ The input can be a JSON array, a single JSON object, an object with a `jobs` arr
 
 **LinkedIn hiring-team lookup.** For every role the owner approves applying to, and for standout Watch Queue picks (not raw daily scan hits), check the matching LinkedIn job posting for a recruiter or hiring manager listed under "Meet the hiring team". Record that person in the optional `warm_contact` field, and draft a short warm outreach note for the owner to send after applying. Never send the note automatically. LinkedIn shows the "Meet the hiring team" card only when signed in, so if public search exposes no contact for an approved target role, open the matching LinkedIn job posting in the signed-in browser, read-only and never auto-messaging, and save any recruiter found into `warm_contact`. The parent schema accepts `warm_contact` as an optional string or null.
 
+## Pipeline Stage tracking
+
+The master tracker keeps two separate fields for every application:
+
+- **Status** says whether a real person has responded. `Idle` means the application was submitted and no real person has responded. `Active` means a human recruiter or hiring team member has responded.
+- **Stage** says how far the process has gone: `Applied`, `HR / Recruiter Screen`, `Hiring Manager Interview`, `Technical Interview`, `Final Loop`, `Offer`, `Rejected after HR Screen`, `Rejected after Interview`, `Rejected (no interview)`, or `Withdrawn`.
+
+The HR or recruiter screen stays distinct from hiring manager and technical interviews. Rejections are split into rejections after an HR screen, rejections after an interview, and rejections with no interview. Pipeline summaries, the daily job watch report, and the weekly retrospective count each Stage separately, and report Idle and Active counts separately from Stage counts.
+
+- [`schemas/application-tracker.schema.json`](schemas/application-tracker.schema.json) defines the tracker row, including the `Status` and `Stage` values.
+- [`schemas/application-tracker.template.json`](schemas/application-tracker.template.json) lists the tracker columns and generic example rows.
+- [`schemas/tracker-stage-migration.md`](schemas/tracker-stage-migration.md) explains how to add `Stage` to an existing tracker and confirm the proposed values with the owner.
+
+```bash
+python3 scripts/pipeline_state.py validate tracker-export.json
+python3 scripts/pipeline_state.py summary tracker-export.csv
+python3 scripts/pipeline_state.py migrate old-tracker.csv --output migrated-tracker.json
+```
+
+## Context versioning and verification
+
+The owner's private context state records `context_version`, `verified_context_version`, `verified_framework_version`, and `last_verified`. See [`agent/context-state.example.json`](agent/context-state.example.json) and [`schemas/context-state.schema.json`](schemas/context-state.schema.json). Keep the real state file outside any shared repository.
+
+Whenever the owner updates the agent's context, rules, or setup, `context_version` goes up by 1. Whenever `context_version` differs from `verified_context_version`, the framework `VERSION` differs from `verified_framework_version`, the agent is upgraded, or the context has never been verified, the agent asks the owner to verify current processes and pipeline states before relying on them. The prompt lists each active company with its Stage and Status, lists closed rows separately, and asks the owner to confirm or correct each one. Onboarding, [`UPGRADING.md`](UPGRADING.md), the weekly framework update check, the operating rules, and the approval policy all include this check.
+
+```bash
+python3 scripts/pipeline_state.py bump-context --state <CONTEXT_STATE_FILE>
+python3 scripts/pipeline_state.py context-check --state <CONTEXT_STATE_FILE> --tracker tracker-export.json
+python3 scripts/pipeline_state.py mark-verified --state <CONTEXT_STATE_FILE> --date 2026-12-29
+```
+
+`context-check` exits `0` when the context is verified, `10` when the owner must verify it, and `2` on error.
+
 ## Repository layout
 
 ```
@@ -372,7 +405,8 @@ The input can be a JSON array, a single JSON object, an object with a `jobs` arr
 ├── agent/
 │   ├── profile.json            # Agent name and description
 │   ├── operating-rules.md      # Generalized operating and preference rules
-│   └── memory-schema.md        # Startup fields and storage tiers (placeholders only)
+│   ├── memory-schema.md        # Startup fields and storage tiers (placeholders only)
+│   └── context-state.example.json # Example private context version state
 ├── skills/
 │   ├── job-hunter-getting-started/SKILL.md
 │   ├── company-background-brief/SKILL.md
@@ -393,17 +427,23 @@ The input can be a JSON array, a single JSON object, an object with a `jobs` arr
 │       ├── boards.json
 │       ├── collect_watch.py
 │       └── filter_watch.py
-│   └── watch_queue.py          # Active watch queue and monthly JSONL archive
+│   ├── watch_queue.py          # Active watch queue and monthly JSONL archive
+│   └── pipeline_state.py       # Tracker Stage validation, Stage counts, and context verification
 ├── schemas/
 │   ├── job-hit.parent.schema.json        # Core job-hit fields for every industry
-│   └── job-hit.child.example.schema.json # Example child schema that inherits the parent
+│   ├── job-hit.child.example.schema.json # Example child schema that inherits the parent
+│   ├── application-tracker.schema.json   # Tracker row with Status and a separate Stage
+│   ├── application-tracker.template.json # Tracker columns and generic example rows
+│   ├── tracker-stage-migration.md        # Migration note for existing trackers
+│   └── context-state.schema.json         # Context version and last-verified fields
 └── tests/
     ├── test_check_pii.py       # Unit tests for the scanner
     ├── test_confidence_gate.py # Unit tests for the confidence scoring gate
     ├── test_job_watch.py       # Offline unit tests for the job watch filter
     ├── test_framework_update.py # Unit tests for the update check and versioning files
     ├── test_adapters.py        # Unit tests for the adapter files, symlinks, and scanners
-    └── test_watch_queue.py     # Unit tests for the job-hit schemas and watch queue
+    ├── test_watch_queue.py     # Unit tests for the job-hit schemas and watch queue
+    └── test_pipeline_state.py  # Unit tests for Stage tracking and context versioning
 ```
 
 ## Quickstart: adapting the template

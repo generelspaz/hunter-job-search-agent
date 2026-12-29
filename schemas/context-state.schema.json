@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agent context state",
+  "description": "Private state that records the version of the owner's agent context and when the owner last verified current processes and pipeline states.",
+  "type": "object",
+  "required": [
+    "context_version"
+  ],
+  "properties": {
+    "context_version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Incremented by 1 whenever the owner's context, rules, or setup changes."
+    },
+    "verified_context_version": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "description": "The context_version the owner last confirmed, or null if never confirmed."
+    },
+    "verified_framework_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The framework VERSION the owner last confirmed, or null if never confirmed."
+    },
+    "last_verified": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "Date the owner last confirmed current processes and pipeline states, or null."
+    }
+  },
+  "additionalProperties": true
+}

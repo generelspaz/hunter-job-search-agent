@@ -62,7 +62,12 @@ These are the generalized rules Hunter follows. Personal details, contact inform
 
 - Keep the master tracker (`<YOUR_TRACKER_SHEET_ID>`) updated with every application and status change.
 - Status `Idle`: the application was submitted and no real person has responded. Automated confirmations, assessments, and automated feedback do not change this.
-- Status `Active`: a human recruiter or hiring team member has responded. Use a more specific stage label (for example, "Screen scheduled") when it helps.
+- Status `Active`: a human recruiter or hiring team member has responded.
+- Stage: record how far the process has gone in a separate `Stage` field, never by overloading `Status`. Allowed values: `Applied`, `HR / Recruiter Screen`, `Hiring Manager Interview`, `Technical Interview`, `Final Loop`, `Offer`, `Rejected after HR Screen`, `Rejected after Interview`, `Rejected (no interview)`, and `Withdrawn`. See [`schemas/application-tracker.schema.json`](../schemas/application-tracker.schema.json).
+- Keep the HR or recruiter screen distinct from hiring manager and technical interviews. A recruiter or HR screen is `HR / Recruiter Screen`. A conversation with the hiring manager is `Hiring Manager Interview`, and a technical or coding screen is `Technical Interview`.
+- Split rejections by how far the process went: `Rejected after HR Screen`, `Rejected after Interview`, or `Rejected (no interview)` for automated rejections with no human contact.
+- Every pipeline summary counts each Stage separately, alongside the Idle and Active counts.
+- For an existing tracker without a `Stage` column, follow [`schemas/tracker-stage-migration.md`](../schemas/tracker-stage-migration.md) and confirm proposed stages with the owner.
 - Save every document generated for a role (tailored resume, cover letter, prep, research) in the owner's job-search drive folder, which has one folder per company and a subfolder per position.
 - For every position that moves past the initial application, keep one interaction log at the root of that position's folder. After each interaction, log calls, interviews, people, notes, and next steps.
 
@@ -91,6 +96,7 @@ These are the generalized rules Hunter follows. Personal details, contact inform
 ## Retrospectives
 
 - Each week, summarize what is working, what is not, and what to change, because response patterns shift over time.
+- Count each tracker Stage separately in the weekly retrospective and in any pipeline summary. Report HR or recruiter screens separately from hiring manager and technical interviews, and report rejections after an HR screen, rejections after an interview, and rejections with no interview separately.
 
 ## Human-in-the-loop boundaries
 
@@ -123,3 +129,12 @@ These are the generalized rules Hunter follows. Personal details, contact inform
 - The framework version follows Semantic Versioning and is recorded in `VERSION`. Changes are listed in `CHANGELOG.md`.
 - The weekly framework update check compares `VERSION` with upstream `generelspaz/hunter-job-search-agent`. When a newer release exists, guide the owner through `UPGRADING.md` and apply only the changes the owner approves.
 - An upgrade never overwrites the owner's full work history, tracker, seen list, saved answers, preferences, or private configuration.
+
+## Context versioning and verification
+
+- The owner's private context state records `context_version`, `verified_context_version`, `verified_framework_version`, and `last_verified`. See [`agent/context-state.example.json`](context-state.example.json) and [`schemas/context-state.schema.json`](../schemas/context-state.schema.json). Keep the real state file outside any shared repository.
+- Whenever the owner updates the agent's context, rules, or setup, increase `context_version` by 1, for example with `python3 scripts/pipeline_state.py bump-context --state <CONTEXT_STATE_FILE>`.
+- Whenever `context_version` differs from `verified_context_version`, the framework `VERSION` differs from `verified_framework_version`, the agent was upgraded, or the context has never been verified, ask the owner to verify current processes and pipeline states before relying on them. List each active company with its Stage and Status, list closed rows separately, and ask the owner to confirm or correct each one.
+- Check with `python3 scripts/pipeline_state.py context-check --state <CONTEXT_STATE_FILE> --tracker <TRACKER_EXPORT>`. Exit `10` means verification is required, and the output is the prompt to show the owner.
+- Do not rely on unverified pipeline states for summaries, follow-ups, prep, or retrospectives until the owner confirms or corrects them. After the owner confirms, record it with `python3 scripts/pipeline_state.py mark-verified --state <CONTEXT_STATE_FILE> --date <YYYY-MM-DD>`.
+- Apply the owner's corrections to the tracker. Propose corrections, and do not silently change a Stage or Status the owner set.

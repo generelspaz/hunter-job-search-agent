@@ -1,0 +1,7 @@
+{
+  "description": "Example of the owner's private context state. Keep the real file outside any shared repository. context_version goes up by 1 whenever the owner's context, rules, or setup changes, or the agent is upgraded. verified_context_version and verified_framework_version record what the owner last confirmed. last_verified is the date of that confirmation, YYYY-MM-DD, or null if never verified.",
+  "context_version": 1,
+  "verified_context_version": null,
+  "verified_framework_version": null,
+  "last_verified": null
+}

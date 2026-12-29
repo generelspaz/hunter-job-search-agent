@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Application tracker row",
+  "description": "One row of the master job-application tracker, for any industry. Status records whether a real person has responded. Stage records how far the process has gone and is tracked separately from Status. Extra columns are allowed.",
+  "type": "object",
+  "required": [
+    "company",
+    "role",
+    "status",
+    "stage"
+  ],
+  "properties": {
+    "company": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Employer name."
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Role title as applied."
+    },
+    "posting_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Link to the posting."
+    },
+    "date_applied": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "Date the application was submitted, YYYY-MM-DD."
+    },
+    "status": {
+      "enum": [
+        "Idle",
+        "Active"
+      ],
+      "description": "Idle: submitted and no real person has responded. Automated confirmations, assessments, and automated rejections do not change this. Active: a human recruiter or hiring team member has responded."
+    },
+    "stage": {
+      "enum": [
+        "Applied",
+        "HR / Recruiter Screen",
+        "Hiring Manager Interview",
+        "Technical Interview",
+        "Final Loop",
+        "Offer",
+        "Rejected after HR Screen",
+        "Rejected after Interview",
+        "Rejected (no interview)",
+        "Withdrawn"
+      ],
+      "description": "Furthest point reached in the hiring process. The HR or recruiter screen is kept separate from hiring manager and technical interviews. Rejections are split by how far the process went."
+    },
+    "stage_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "Date the row entered its current stage, YYYY-MM-DD."
+    },
+    "comp_range": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "location_remote": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "portal_ats": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "drive_folder_link": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recruiter_contact": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "last_update": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "next_step": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}
