@@ -251,7 +251,7 @@ python3 scripts/confidence_gate.py .
 ```text
 Confidence scoring gate
   path: .
-  scanned: 50 text files, 0 denylist term(s), git history not checked
+  scanned: 51 text files, 0 denylist term(s), git history not checked
   base ref: none
 
   severity    deduction  category                            location                                  reason
@@ -268,7 +268,7 @@ Add `--json` for a machine-readable result with `decision`, `confidence_score`, 
 
 ## Job watch runner
 
-[`scripts/job-watch`](scripts/job-watch/README.md) contains the runnable discovery step behind the daily job watch routine: `collect_watch.py` gathers postings from public employer boards across 19 platforms (Greenhouse, Ashby, Lever, Workday, SmartRecruiters, Eightfold, Workable, Oracle Recruiting, Amazon Jobs, Built In, Google Careers, Apple Jobs, Netflix, Meta Careers, iCIMS, SAP SuccessFactors, Phenom, BambooHR, and Rippling), and `filter_watch.py` narrows them to leadership and senior engineering titles, applies location and date filters, skips postings in a seen list, and removes duplicates. Target locations are passed on the command line, and seen lists are opened read-only. Each candidate carries a `posted_date`, which the routine uses to apply the freshness rules in [Why posting freshness and exact keywords matter](#why-posting-freshness-and-exact-keywords-matter).
+[`scripts/job-watch`](scripts/job-watch/README.md) contains the runnable discovery step behind the daily job watch routine: `collect_watch.py` gathers postings from public employer boards across 19 platforms (Greenhouse, Ashby, Lever, Workday, SmartRecruiters, Eightfold, Workable, Oracle Recruiting, Amazon Jobs, Built In, Google Careers, Apple Jobs, Netflix, Meta Careers, iCIMS, SAP SuccessFactors, Phenom, BambooHR, and Rippling), and `filter_watch.py` narrows them to leadership and senior engineering titles, applies location and date filters, skips postings in a seen list, and removes duplicates. With `--queue-dir` it also checks the watch queue and its monthly archives, and with `--history` it checks an application history snapshot, so a role already recorded from another source, or reposted under a new requisition id after an application, is not reported again. Target locations are passed on the command line, and seen lists, queues, and history files are opened read-only. See [Duplicate checks](scripts/job-watch/README.md#duplicate-checks). Each candidate carries a `posted_date`, which the routine uses to apply the freshness rules in [Why posting freshness and exact keywords matter](#why-posting-freshness-and-exact-keywords-matter).
 
 ```bash
 python3 scripts/job-watch/collect_watch.py --out runs/latest --smoke

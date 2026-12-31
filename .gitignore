@@ -36,3 +36,5 @@ application-tracker*.csv
 github-traffic-history*.csv
 watch-queue.json
 archive/*.jsonl
+application-history.csv
+application-history-*.csv

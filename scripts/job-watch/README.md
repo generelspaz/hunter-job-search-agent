@@ -8,7 +8,7 @@ flowchart LR
     ATS[Public job boards<br/>Greenhouse, Ashby, Lever, Workday,<br/>SmartRecruiters, Eightfold, Workable,<br/>Oracle, Amazon Jobs, Built In, Google,<br/>Apple, Netflix, Meta, iCIMS, SuccessFactors,<br/>Phenom, BambooHR, Rippling] --> Collect
     Collect --> All[(RUN_DIR/all.json<br/>RUN_DIR/stat.json<br/>RUN_DIR/collect_summary.json)]
     All --> Filter[filter_watch.py<br/>title tiers, location,<br/>date cutoff, dedupe]
-    Seen[(Seen list or tracker CSV<br/>optional, read-only)] -.-> Filter
+    Seen[(Seen list, tracker CSV, watch queue<br/>and archives, application history<br/>optional, read-only)] -.-> Filter
     Loc[--location patterns<br/>optional] -.-> Filter
     Filter --> Cand[(RUN_DIR/cand.json)]
     Cand --> Review[Owner reviews candidates]
@@ -20,7 +20,8 @@ flowchart LR
 | --- | --- |
 | `boards.json` | Board slugs for each applicant tracking system, Workday, Eightfold, and big-tech search queries, Built In pages, Amazon Jobs location queries, career-site hosts for SuccessFactors, Phenom, and iCIMS, BambooHR and Rippling slugs, slug-to-company aliases for dedupe, and a record of Greenhouse boards that moved or were dropped. |
 | `collect_watch.py` | Fetches Greenhouse, Ashby, Lever, Workday, Amazon Jobs, SmartRecruiters, Eightfold, Workable, Oracle Recruiting, Built In, Google Careers, Apple Jobs, Netflix, Meta Careers, iCIMS, SAP SuccessFactors, Phenom, BambooHR, and Rippling. Writes `all.json`, `stat.json`, and `collect_summary.json` to the output directory. |
-| `filter_watch.py` | Reads `all.json`, keeps leadership, distinguished, and principal strategy or platform titles, applies the location and date filters, skips postings already in a seen list, removes aggregator duplicates, and writes `cand.json`. |
+| `filter_watch.py` | Reads `all.json`, keeps leadership, distinguished, and principal strategy or platform titles, applies the location and date filters, skips postings already in a seen list, the watch queue, its archives, or an application history snapshot, removes aggregator duplicates, and writes `cand.json`. |
+| `application-history.example.csv` | Generic example of the application history snapshot passed with `--history`. |
 
 ## Run
 
@@ -45,6 +46,32 @@ python3 scripts/job-watch/collect_watch.py --out "$RUN_DIR" --amazon-location "A
 ```
 
 Without `--location`, the filter keeps remote postings that are US-based or not marked as non-US, plus postings whose location is only "United States" or similar. Add one `--location` pattern per city, state abbreviation, or region you want to include. Patterns are case-insensitive regular expressions matched against the posting's location text.
+
+## Duplicate checks
+
+By default the filter skips a posting only when its URL or `id` appears in a `--seen` CSV, and it removes aggregator rows (for example Built In) that repeat an employer-board row with the same title in the same run. Two optional inputs extend that check to postings recorded on earlier days:
+
+```bash
+# Also check the active watch queue and its monthly archives (read-only)
+python3 scripts/job-watch/filter_watch.py --dir "$RUN_DIR" --queue-dir watch-queue
+
+# Also check an application history snapshot exported from your tracker (read-only)
+python3 scripts/job-watch/filter_watch.py --dir "$RUN_DIR" --queue-dir watch-queue --history application-history.csv
+```
+
+- `--queue-dir DIR` reads `DIR/watch-queue.json` and every `DIR/archive/*.jsonl` file written by [`scripts/watch_queue.py`](../watch_queue.py). Each record contributes its URL, the requisition id from its `job_id` (`platform:company:id`), and its company, title, and `ats_platform`.
+- `--history CSV` reads an application history snapshot with the columns `Company`, `Position` (or `Role`), `Status`, and `Posting URL`. [`application-history.example.csv`](application-history.example.csv) shows the format with generic rows. Export a fresh snapshot from your tracker when newer applications are not yet in the seen list or watch queue. The snapshot is yours to maintain, and `application-history.csv` is listed in `.gitignore`.
+- `--seen` CSVs keep their earlier URL and `id` matching. When a `--seen` CSV also has company and title columns, those rows take part in the company and title check below.
+
+A posting is treated as already recorded when any of these match:
+
+1. Its URL, allowing for a trailing slash, tracking query strings, and the `boards.greenhouse.io` and `job-boards.greenhouse.io` host names.
+2. Its requisition id together with its company.
+3. Its company and title, when the earlier record came from a different kind of source. An aggregator listing is filtered when the same company and title were recorded from an employer board, from another source, or from application history. An employer-board posting is filtered when the same company and title were recorded from an aggregator or from application history. Company names are compared after the `aliases` in `boards.json` are applied.
+
+Two postings with the same company and title on the same employer board but different requisition ids are kept, because they can be separate openings. Application history records carry no source, so a repost of an applied role under a new requisition id is skipped.
+
+Postings matched by any of these checks are dropped, or kept and marked `"seen": true` in `cand.json` when `--include-seen` is passed. Missing queue, archive, or history files are skipped, and unreadable files produce a warning while the run continues. Every input is opened read-only.
 
 ## Posting freshness
 
@@ -135,4 +162,4 @@ Workday requests run one at a time per tenant, with a 1.2 to 2.2 second delay pl
 
 ## Run outputs
 
-`all.json`, `cand.json`, `stat.json`, `collect_summary.json`, the `runs/` directory, and seen-list or tracker CSVs are runtime artifacts. They are listed in the repository `.gitignore` and should stay out of version control.
+`all.json`, `cand.json`, `stat.json`, `collect_summary.json`, the `runs/` directory, seen-list or tracker CSVs, the watch queue and its archives, and application history snapshots are runtime artifacts. They are listed in the repository `.gitignore` and should stay out of version control.

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Daily job watch filter.
-Reads <dir>/all.json, writes <dir>/cand.json, and prints a summary. Seen lists and
-trackers passed with --seen are opened read-only and never modified.
+Reads <dir>/all.json, writes <dir>/cand.json, and prints a summary. Seen lists,
+trackers, watch queues, archives, and application history passed on the command
+line are opened read-only and never modified.
 Usage: python3 filter_watch.py --dir DIR [--days N] [--include-seen] [--location REGEX] [--seen CSV]
+                              [--queue-dir DIR] [--history CSV]
 """
 import json, re, csv, argparse, os, datetime
 
@@ -45,39 +47,192 @@ def locok(x, local=None):
     if re.search(r'^(united states|usa|us)\b', l.strip(), re.I) and not NONUS.search(l): return 'us?'
     return ''
 
-# ---- seen list / tracker (read-only) ----
-def load_seen(paths):
-    """Read seen-list or tracker CSVs read-only. Any cell holding a URL and any 'id' column count as seen."""
-    excl_urls, excl_ids = set(), set()
-    for f in paths or []:
-        try:
-            with open(f, errors='replace', newline='') as fh:
-                for r in csv.DictReader(fh):
-                    for v in r.values():
-                        if v and 'http' in v: excl_urls.add(v.strip().rstrip('/').split('?')[0])
-                    if r.get('id'): excl_ids.add(str(r['id']))
-        except OSError as e:
-            print('warning: could not read seen file', f, '-', e.strerror)
-    return excl_urls, excl_ids
+# ---- seen list / tracker / queue / application history (read-only) ----
+import glob, sys
+from urllib.parse import urlsplit, parse_qs
 
-def seen(x, excl_urls, excl_ids):
-    if str(x.get('id')) in excl_ids: return True
-    u = (x.get('url') or '').rstrip('/').split('?')[0]
-    return bool(u) and u in excl_urls
+EMPLOYER = {'greenhouse', 'ashby', 'lever', 'workday', 'smartrecruiters', 'eightfold', 'workable', 'oracle', 'amazon',
+            'google', 'apple', 'netflix', 'meta', 'icims', 'successfactors', 'phenom', 'bamboohr', 'rippling'}
+
+
+def warn(path, err):
+    print('warning: could not read', path, '-', err, file=sys.stderr)
+
+
+def load_aliases(path=None):
+    """Read the slug-to-company aliases from boards.json next to this script."""
+    path = path or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'boards.json')
+    try:
+        with open(path) as fh:
+            aliases = json.load(fh).get('aliases', {})
+    except (OSError, ValueError):
+        aliases = {}
+    return {squash(k): squash(v) for k, v in aliases.items()}
+
+
+def squash(value):
+    return re.sub(r'[^a-z0-9]+', '', str(value or '').replace('&', ' and ').lower())
+
+
+ALIASES = load_aliases()
+
+
+def company_key(company):
+    key = squash(company)
+    return ALIASES.get(key, key)
+
+
+def title_key(title):
+    return re.sub(r'[^a-z0-9+#]+', ' ', str(title or '').replace('&', ' and ').lower()).strip()
+
+
+def url_keys(url):
+    url = str(url or '').strip()
+    if not url.startswith(('http://', 'https://')):
+        return set()
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return set()
+    host = parts.netloc.lower()
+    if host == 'boards.greenhouse.io':
+        host = 'job-boards.greenhouse.io'
+    path = parts.path.rstrip('/')
+    query = parse_qs(parts.query)
+    identity = next((query[k][0] for k in ('gh_jid', 'jobId', 'job_id', 'jk', 'currentJobId') if query.get(k)), '')
+    return {(host, path, identity)}
+
+
+def record_ids(record):
+    company = company_key(record.get('company'))
+    ids = {str(record.get(f) or '').strip().lower() for f in ('id', 'req id')}
+    return {(company, i) for i in ids if company and i}
+
+
+def pick(row, *names):
+    """Return the first non-empty value whose column name matches, ignoring case and spaces."""
+    lowered = {re.sub(r'[\s_]+', ' ', str(k or '').strip().lower()): v for k, v in row.items()}
+    for name in names:
+        value = lowered.get(name)
+        if value not in (None, ''):
+            return value
+    return ''
+
+
+class History:
+    """Postings already recorded in seen lists, trackers, the watch queue, archives, or application history."""
+
+    def __init__(self):
+        self.urls, self.ids, self.titles = set(), set(), {}
+        self.legacy_urls, self.legacy_ids = set(), set()
+
+    def add(self, company, title, source='', ids=(), urls=()):
+        entries = [{'company': company, 'id': i} for i in ids if i]
+        for url in urls:
+            for match in re.findall(r'https?://[^\s<>"\']+', str(url or '')):
+                self.urls.update(url_keys(match))
+                entries.append({'company': company, 'url': match})
+        for entry in entries:
+            self.ids.update(record_ids(entry))
+        key = (company_key(company), title_key(title))
+        if all(key):
+            self.titles.setdefault(key, set()).add(str(source or '').lower())
+
+    def add_csv(self, path, application_history=False):
+        try:
+            with open(path, errors='replace', newline='') as fh:
+                for row in csv.DictReader(fh):
+                    for value in row.values():
+                        if value and 'http' in value:
+                            self.legacy_urls.add(value.strip().rstrip('/').split('?')[0])
+                    if not application_history and row.get('id'):
+                        self.legacy_ids.add(str(row['id']))
+                    source = '' if application_history else pick(row, 'src', 'ats', 'portal/ats', 'ats platform')
+                    self.add(pick(row, 'company'),
+                             pick(row, 'title', 'role', 'position'),
+                             source,
+                             [] if application_history else [pick(row, 'id')],
+                             [pick(row, 'url'), pick(row, 'posting url'), pick(row, 'apply url'), pick(row, 'link')])
+        except FileNotFoundError:
+            print('warning: could not read seen file', path, '- missing')
+        except OSError as e:
+            print('warning: could not read seen file', path, '-', e.strerror)
+
+    def add_queue_dir(self, queue_dir):
+        jobs = []
+        queue_path = os.path.join(queue_dir, 'watch-queue.json')
+        try:
+            with open(queue_path) as fh:
+                data = json.load(fh)
+            jobs.extend(data.get('jobs', []) if isinstance(data, dict) else data)
+        except FileNotFoundError:
+            pass
+        except (OSError, ValueError) as e:
+            warn(queue_path, e)
+        for path in sorted(glob.glob(os.path.join(queue_dir, 'archive', '*.jsonl'))):
+            try:
+                with open(path) as fh:
+                    for line in fh:
+                        if line.strip():
+                            jobs.append(json.loads(line))
+            except (OSError, ValueError) as e:
+                warn(path, e)
+        for job in jobs:
+            if not isinstance(job, dict):
+                continue
+            parts = str(job.get('job_id') or '').split(':', 2)
+            ids = [parts[2]] if len(parts) == 3 else []
+            source = job.get('ats_platform') or (parts[0] if len(parts) == 3 else '')
+            self.add(job.get('company'), job.get('title'), source, ids, [job.get('url')])
+
+    def cross_match(self, company, title, source):
+        previous = self.titles.get((company_key(company), title_key(title)))
+        if not previous:
+            return False
+        source = str(source or '').lower()
+        for old in previous:
+            if not old or old != source:
+                if source not in EMPLOYER or old not in EMPLOYER or not old:
+                    return True
+        return False
+
+    def seen(self, x):
+        if str(x.get('id')) in self.legacy_ids:
+            return True
+        url = (x.get('url') or '').rstrip('/').split('?')[0]
+        if url and url in self.legacy_urls:
+            return True
+        if url_keys(x.get('url')) & self.urls:
+            return True
+        if record_ids(x) & self.ids:
+            return True
+        return self.cross_match(x.get('company'), x.get('title'), x.get('src'))
+
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description='Filter collected postings to leadership and senior engineering candidates.')
     ap.add_argument('--dir', required=True, help='run directory containing all.json; cand.json is written here')
     ap.add_argument('--days', type=int, default=0, help='only keep postings newer than N days (0 = no date cutoff)')
-    ap.add_argument('--include-seen', action='store_true', help='keep postings found in a --seen file and mark them instead of dropping them')
+    ap.add_argument('--include-seen', action='store_true', help='keep postings already recorded in a --seen, --queue-dir, or --history input and mark them seen instead of dropping them')
     ap.add_argument('--location', action='append', metavar='REGEX',
                     help='case-insensitive location pattern for your target metro, repeatable '
                          '(example: --location austin --location ", TX\\b"). Without it, only remote and US-wide postings are kept.')
     ap.add_argument('--seen', action='append', metavar='CSV',
                     help='seen-list or tracker CSV to skip already-known postings, repeatable (read-only)')
+    ap.add_argument('--queue-dir', action='append', metavar='DIR',
+                    help='watch queue directory holding watch-queue.json and archive/*.jsonl, repeatable (read-only)')
+    ap.add_argument('--history', action='append', metavar='CSV',
+                    help='application history snapshot CSV with Company, Position (or Role), Status, and Posting URL columns, '
+                         'repeatable (read-only)')
     a = ap.parse_args(argv)
     local = compile_locations(a.location)
-    excl_urls, excl_ids = load_seen(a.seen)
+    history = History()
+    for path in a.seen or []:
+        history.add_csv(path)
+    for path in a.history or []:
+        history.add_csv(path, application_history=True)
+    for queue_dir in a.queue_dir or []:
+        history.add_queue_dir(queue_dir)
 
     with open(os.path.join(a.dir, 'all.json')) as fh:
         rows = json.load(fh)
@@ -121,7 +276,7 @@ def main(argv=None):
         if not lo: continue
         d = pdate(x.get('posted'))
         if a.days and d and d < today - datetime.timedelta(days=a.days): continue
-        s = seen(x, excl_urls, excl_ids)
+        s = history.seen(x)
         if s and not a.include_seen: continue
         x = dict(x); x['tier'] = tier; x['loctype'] = lo; x['posted_date'] = d.date().isoformat() if d else '?'
         x['seen'] = s

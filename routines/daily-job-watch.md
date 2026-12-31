@@ -25,7 +25,7 @@ Find new roles that fit the owner's criteria, verify them, and present a short l
 2. Search employer applicant tracking systems directly (Greenhouse, Ashby, Lever, Workday, SmartRecruiters, and similar), plus job boards and web search, for the target titles in the target locations.
 3. Pace requests with pauses between pages so boards do not rate-limit the search.
 4. If a site asks for a fresh login, skip it and note it in the report. Do not try to sign in unattended.
-5. Deduplicate results against the tracker, the seen list, and each other.
+5. Deduplicate results against the tracker, the seen list, the watch queue and its monthly archives, and each other. When the job watch runner is used, pass the queue directory with `--queue-dir` and, if the tracker is kept outside the seen list, an application history snapshot with `--history` (see [Duplicate checks](../scripts/job-watch/README.md#duplicate-checks)).
 6. Open each candidate on the employer's own posting. Drop roles that are closed, duplicates, outside the target locations, or whose posted base pay is below `<YOUR_BASE_FLOOR>`. Say when pay is not posted.
 7. Drop pure hands-on individual contributor postings unless the owner has asked to see them. Keep high-fit leadership and architecture roles.
 8. Apply the freshness rules. Record the posted date of each remaining role. Prioritize net-new postings from the last 24 to 72 hours. Keep postings between 3 and 14 days old, listed after the fresh ones. Drop cold postings older than 14 days unless the role is a standout fit or there is a warm recruiter contact, and say which exception applies when one is kept.

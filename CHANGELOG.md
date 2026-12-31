@@ -12,6 +12,21 @@ This project follows [Semantic Versioning 2.0.0](https://semver.org/). The curre
 | Minor (`x.Y.0`) | New starter memories, guardrails, skills, routines, or scripts are added, or existing ones gain backward-compatible behavior. | New defaults are offered to you. Your existing answers and preferences stay as they are. |
 | Patch (`x.y.Z`) | Wording fixes, documentation corrections, or bug fixes that do not add or change behavior. | Safe to apply. Review the diff and accept it. |
 
+## [1.2.1] - 2026-12-31
+
+### Fixed
+
+- Daily job watch duplicate checks. [`scripts/job-watch/filter_watch.py`](scripts/job-watch/filter_watch.py) adds two optional read-only inputs: `--queue-dir DIR`, which reads `watch-queue.json` and the monthly `archive/*.jsonl` files, and `--history CSV`, which reads an application history snapshot with `Company`, `Position` (or `Role`), `Status`, and `Posting URL` columns. Postings are matched by normalized URL, by requisition id together with company, and by company and title across different kinds of sources. An aggregator listing such as Built In is filtered when the same company and title were already recorded from another source, while two postings with the same company and title on the same employer board but different requisition ids are kept. A repost of an applied role under a new requisition id is skipped when the application history has the same company and title. `--include-seen` still keeps matched postings and marks them `"seen": true`.
+- [`scripts/job-watch/application-history.example.csv`](scripts/job-watch/application-history.example.csv) shows the snapshot format with generic rows, and `application-history.csv` is ignored by git.
+- The duplicate checks are documented in [`scripts/job-watch/README.md`](scripts/job-watch/README.md#duplicate-checks) and referenced from the daily job watch routine.
+- Unit tests cover cross-source reposts, distinct requisitions on the same employer board, queue, archive, and application history matches, and `--include-seen` marking.
+
+### Upgrade notes
+
+- No action is required. Without the new flags, the filter behaves as before.
+- To use the new checks, pass `--queue-dir` with the directory that holds your `watch-queue.json` and `archive/` folder, and export your tracker to a local `application-history.csv` to pass with `--history`. Refresh that snapshot when newer applications are not yet in the seen list or watch queue.
+- Existing `--seen` CSVs keep their URL and `id` matching. If a seen list also has company and title columns, those rows now also take part in the company and title check.
+
 ## [1.2.0] - 2026-12-29
 
 ### Added

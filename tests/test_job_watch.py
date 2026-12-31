@@ -399,3 +399,127 @@ class MultiAtsParserTests(unittest.TestCase):
             out = cw.collect_multi_ats({"google": {"queries": ["q"]}, "icims": []}, smoke=True)
         self.assertEqual(out, [])
         self.assertTrue(any("collector error ValueError" in n for n in cw.NOTES))
+
+
+def posting(src, company, pid, title, url, location="Remote - US"):
+    return {"src": src, "company": company, "id": pid, "title": title, "location": location,
+            "url": url, "posted": "2026-12-29"}
+
+
+class DuplicateCheckTests(unittest.TestCase):
+    """Cross-source duplicate checks against the watch queue, archives, and application history."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.queue = self.root / "queue"
+        (self.queue / "archive").mkdir(parents=True)
+
+    def write_queue(self, jobs):
+        (self.queue / "watch-queue.json").write_text(json.dumps({"schema_version": 1, "jobs": jobs}))
+
+    def write_archive(self, jobs):
+        (self.queue / "archive" / "2026-12.jsonl").write_text("".join(json.dumps(j) + "\n" for j in jobs))
+
+    def run_filter(self, rows, *extra):
+        run = self.root / "run"
+        run.mkdir(exist_ok=True)
+        (run / "all.json").write_text(json.dumps(rows))
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):
+            fw.main(["--dir", str(run), *extra])
+        return json.loads((run / "cand.json").read_text())
+
+    def test_aggregator_repost_of_queued_employer_posting_is_filtered(self):
+        self.write_queue([{"job_id": "greenhouse:acmecorp:101", "company": "Acme Corp",
+                           "title": "Director of Engineering, Platform", "ats_platform": "greenhouse",
+                           "url": "https://example.com/acme/jobs/101", "status": "pending"}])
+        rows = [posting("builtin", "Acme Corp", "b-900", "Director of Engineering, Platform",
+                        "https://example.com/builtin/job/900")]
+        self.assertEqual(self.run_filter(rows, "--queue-dir", str(self.queue)), [])
+
+    def test_employer_repost_of_aggregator_queue_record_is_filtered(self):
+        self.write_queue([{"job_id": "builtin:acmecorp:b-900", "company": "Acme Corp",
+                           "title": "Director of Engineering, Platform", "ats_platform": "builtin",
+                           "url": "https://example.com/builtin/job/900", "status": "pending"}])
+        rows = [posting("greenhouse", "Acme Corp", "202", "Director of Engineering, Platform",
+                        "https://example.com/acme/jobs/202")]
+        self.assertEqual(self.run_filter(rows, "--queue-dir", str(self.queue)), [])
+
+    def test_distinct_requisitions_on_same_employer_board_are_kept(self):
+        self.write_queue([{"job_id": "greenhouse:acmecorp:101", "company": "Acme Corp",
+                           "title": "Director of Engineering, Platform", "ats_platform": "greenhouse",
+                           "url": "https://example.com/acme/jobs/101", "status": "pending"}])
+        rows = [posting("greenhouse", "Acme Corp", "102", "Director of Engineering, Platform",
+                        "https://example.com/acme/jobs/102")]
+        out = self.run_filter(rows, "--queue-dir", str(self.queue))
+        self.assertEqual([x["id"] for x in out], ["102"])
+        self.assertFalse(out[0]["seen"])
+
+    def test_same_title_at_different_company_is_kept(self):
+        self.write_queue([{"job_id": "greenhouse:acmecorp:101", "company": "Acme Corp",
+                           "title": "Director of Engineering", "ats_platform": "greenhouse",
+                           "url": "https://example.com/acme/jobs/101", "status": "pending"}])
+        rows = [posting("builtin", "Globex", "b-1", "Director of Engineering", "https://example.com/builtin/job/1")]
+        self.assertEqual([x["id"] for x in self.run_filter(rows, "--queue-dir", str(self.queue))], ["b-1"])
+
+    def test_archived_queue_record_url_match_is_skipped(self):
+        self.write_archive([{"job_id": "lever:globex:777", "company": "Globex", "title": "Head of Platform",
+                             "ats_platform": "lever", "url": "https://example.com/globex/777", "status": "passed"}])
+        rows = [posting("lever", "Globex", "777", "Head of Platform", "https://example.com/globex/777?src=feed"),
+                posting("lever", "Globex", "778", "VP Engineering", "https://example.com/globex/778")]
+        self.assertEqual([x["id"] for x in self.run_filter(rows, "--queue-dir", str(self.queue))], ["778"])
+
+    def test_archived_requisition_id_match_is_skipped(self):
+        self.write_archive([{"job_id": "workday:initech:R555", "company": "Initech", "title": "Director of Engineering",
+                             "ats_platform": "workday", "url": "https://example.com/initech/old-link", "status": "applied"}])
+        rows = [posting("workday", "Initech", "R555", "Director of Engineering (Remote)",
+                        "https://example.com/initech/new-link")]
+        self.assertEqual(self.run_filter(rows, "--queue-dir", str(self.queue)), [])
+
+    def test_application_history_skips_repost_with_new_requisition_id(self):
+        history = self.root / "application-history.csv"
+        history.write_text("Company,Position,Status,Posting URL\n"
+                           "Acme Corp,\"Director of Engineering, Platform\",Applied,https://example.com/acme/jobs/101\n")
+        before = history.read_bytes()
+        rows = [posting("greenhouse", "Acme Corp", "303", "Director of Engineering, Platform",
+                        "https://example.com/acme/jobs/303"),
+                posting("builtin", "Acme Corp", "b-5", "Head of Data Engineering", "https://example.com/builtin/job/5")]
+        out = self.run_filter(rows, "--history", str(history))
+        self.assertEqual([x["id"] for x in out], ["b-5"])
+        self.assertEqual(history.read_bytes(), before)
+
+    def test_application_history_accepts_role_column_and_url_match(self):
+        history = self.root / "application-history.csv"
+        history.write_text("Company,Role,Status,Posting URL\n"
+                           "Globex,Head of Platform,Idle,https://example.com/globex/777\n")
+        rows = [posting("builtin", "Globex Inc", "b-7", "Different Title Here", "https://example.com/globex/777")]
+        self.assertEqual(self.run_filter(rows, "--history", str(history)), [])
+
+    def test_include_seen_keeps_history_matches_and_marks_them(self):
+        self.write_queue([{"job_id": "greenhouse:acmecorp:101", "company": "Acme Corp",
+                           "title": "Director of Engineering, Platform", "ats_platform": "greenhouse",
+                           "url": "https://example.com/acme/jobs/101", "status": "pending"}])
+        rows = [posting("builtin", "Acme Corp", "b-900", "Director of Engineering, Platform",
+                        "https://example.com/builtin/job/900"),
+                posting("lever", "Globex", "778", "VP Engineering", "https://example.com/globex/778")]
+        out = self.run_filter(rows, "--queue-dir", str(self.queue), "--include-seen")
+        self.assertEqual({x["id"]: x["seen"] for x in out}, {"b-900": True, "778": False})
+
+    def test_missing_queue_files_are_ignored(self):
+        rows = [posting("lever", "Globex", "778", "VP Engineering", "https://example.com/globex/778")]
+        out = self.run_filter(rows, "--queue-dir", str(self.root / "nowhere"),
+                              "--history", str(self.root / "missing-history.csv"))
+        self.assertEqual([x["id"] for x in out], ["778"])
+
+    def test_queue_and_history_inputs_are_read_only(self):
+        self.write_queue([{"job_id": "greenhouse:acmecorp:101", "company": "Acme Corp",
+                           "title": "Director of Engineering", "ats_platform": "greenhouse",
+                           "url": "https://example.com/acme/jobs/101", "status": "pending"}])
+        self.write_archive([])
+        before = {p: p.read_bytes() for p in self.queue.rglob("*") if p.is_file()}
+        self.run_filter([posting("lever", "Globex", "778", "VP Engineering", "https://example.com/globex/778")],
+                        "--queue-dir", str(self.queue))
+        self.assertEqual({p: p.read_bytes() for p in self.queue.rglob("*") if p.is_file()}, before)
